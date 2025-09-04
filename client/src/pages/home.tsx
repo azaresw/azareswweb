@@ -191,23 +191,13 @@ export default function Home() {
                 </p>
 
                 {/* Tech Stack */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
                   <div className="text-center">
                     <h3 className="text-sm font-semibold text-foreground mb-4">Bot Development</h3>
                     <div className="space-y-2 text-sm text-muted-foreground">
                       <div>Discord.js</div>
                       <div>Node.js</div>
                       <div>JavaScript</div>
-                      <div>TypeScript</div>
-                    </div>
-                  </div>
-                  <div className="text-center">
-                    <h3 className="text-sm font-semibold text-foreground mb-4">Databases</h3>
-                    <div className="space-y-2 text-sm text-muted-foreground">
-                      <div>MongoDB</div>
-                      <div>PostgreSQL</div>
-                      <div>Redis</div>
-                      <div>SQLite</div>
                     </div>
                   </div>
                   <div className="text-center">
@@ -216,14 +206,13 @@ export default function Home() {
                       <div>Discord API</div>
                       <div>REST APIs</div>
                       <div>WebSockets</div>
-                      <div>OAuth2</div>
+                      <div>MongoDB</div>
                     </div>
                   </div>
                   <div className="text-center">
                     <h3 className="text-sm font-semibold text-foreground mb-4">Tools</h3>
                     <div className="space-y-2 text-sm text-muted-foreground">
                       <div>Docker</div>
-                      <div>PM2</div>
                       <div>Git</div>
                       <div>VS Code</div>
                     </div>
