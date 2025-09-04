@@ -264,7 +264,7 @@ export default function Home() {
                     <div className="text-sm text-muted-foreground">Years Experience</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-3xl font-bold gradient-text">{stats ? Math.floor(stats.totalUsers / 1000) : 50}K+</div>
+                    <div className="text-3xl font-bold gradient-text">{stats && stats.totalUsers > 0 ? Math.floor(stats.totalUsers / 1000) + 'K+' : '0'}</div>
                     <div className="text-sm text-muted-foreground">Users Served</div>
                   </div>
                   <div className="text-center">
@@ -313,28 +313,28 @@ export default function Home() {
                         <Server className="w-4 h-4 mr-2" />
                         Total Servers
                       </span>
-                      <span className="text-2xl font-bold gradient-text">{stats?.totalServers.toLocaleString() || "4,171"}</span>
+                      <span className="text-2xl font-bold gradient-text">{stats?.totalServers.toLocaleString() || "0"}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground flex items-center">
                         <Users className="w-4 h-4 mr-2" />
                         Total Users
                       </span>
-                      <span className="text-2xl font-bold gradient-text">{stats?.totalUsers.toLocaleString() || "2,847,392"}</span>
+                      <span className="text-2xl font-bold gradient-text">{stats?.totalUsers.toLocaleString() || "0"}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground flex items-center">
                         <Zap className="w-4 h-4 mr-2" />
                         Commands Today
                       </span>
-                      <span className="text-2xl font-bold gradient-text">{stats?.commandsToday.toLocaleString() || "47,821"}</span>
+                      <span className="text-2xl font-bold gradient-text">{stats?.commandsToday.toLocaleString() || "0"}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground flex items-center">
                         <TrendingUp className="w-4 h-4 mr-2" />
                         Uptime
                       </span>
-                      <span className="text-lg font-semibold text-green-400">{stats?.uptime || "99.97%"}</span>
+                      <span className="text-lg font-semibold text-green-400">{stats?.uptime || "0%"}</span>
                     </div>
                   </div>
                 </CardContent>
@@ -352,7 +352,7 @@ export default function Home() {
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">Response Time</span>
-                      <span className="text-lg font-semibold text-green-400">{stats?.responseTime || "47ms"}</span>
+                      <span className="text-lg font-semibold text-green-400">{stats?.responseTime || "0ms"}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">Memory Usage</span>
@@ -365,11 +365,11 @@ export default function Home() {
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">API Calls/min</span>
-                      <span className="text-lg font-semibold text-primary">{stats?.apiCalls.toLocaleString() || "1,847"}</span>
+                      <span className="text-lg font-semibold text-primary">{stats?.apiCalls.toLocaleString() || "0"}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">Error Rate</span>
-                      <span className="text-lg font-semibold text-green-400">{stats?.errorRate || "0.02%"}</span>
+                      <span className="text-lg font-semibold text-green-400">{stats?.errorRate || "0%"}</span>
                     </div>
                   </div>
                 </CardContent>

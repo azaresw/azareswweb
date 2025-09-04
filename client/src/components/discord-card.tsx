@@ -36,18 +36,7 @@ export function DiscordCard({ user }: DiscordCardProps) {
       <CardContent className="p-8">
         <div className="flex items-center justify-between mb-6 text-sm text-muted-foreground">
           <div className="flex items-center space-x-4">
-            <span className="flex items-center space-x-1">
-              <Eye className="w-4 h-4" />
-              <span>1,247</span>
-            </span>
-            <span className="flex items-center space-x-1">
-              <Heart className="w-4 h-4" />
-              <span>0</span>
-            </span>
-            <span className="flex items-center space-x-1">
-              <Share className="w-4 h-4" />
-              <span>0</span>
-            </span>
+            {/* Stats removed - will be populated with real data when available */}
           </div>
           <div className="flex items-center space-x-2">
             <Code className="w-4 h-4" />

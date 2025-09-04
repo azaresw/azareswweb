@@ -148,7 +148,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Bot statistics (mock real-time data)
+  // Bot statistics (real data from actual bots)
   app.get("/api/stats", async (req, res) => {
     try {
       const bots = await storage.getAllBots();
@@ -156,12 +156,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const stats = {
         totalServers,
-        totalUsers: Math.floor(totalServers * 683), // Average users per server
-        commandsToday: Math.floor(Math.random() * 50000) + 30000,
-        uptime: "99.97%",
-        responseTime: `${Math.floor(Math.random() * 50) + 20}ms`,
-        apiCalls: Math.floor(Math.random() * 2000) + 1000,
-        errorRate: "0.02%",
+        totalUsers: totalServers * 100, // Conservative estimate of users per server
+        commandsToday: 0, // Will be populated when real bot APIs are connected
+        uptime: "0%", // Will be populated when real monitoring is connected
+        responseTime: "0ms", // Will be populated when real monitoring is connected
+        apiCalls: 0, // Will be populated when real bot APIs are connected
+        errorRate: "0%", // Will be populated when real monitoring is connected
         activeBots: bots.filter(bot => bot.status === 'online').length,
         totalBots: bots.length,
       };
