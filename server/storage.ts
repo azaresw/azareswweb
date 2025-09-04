@@ -60,6 +60,54 @@ export class MemStorage implements IStorage {
         section: "contact",
         content: "Ready to bring your Discord server to the next level? Let's discuss your custom bot requirements and create something amazing together.",
         updatedAt: new Date(),
+      },
+      {
+        id: randomUUID(),
+        section: "email",
+        content: "contact@azaresw.dev",
+        updatedAt: new Date(),
+      },
+      {
+        id: randomUUID(),
+        section: "github_username",
+        content: "azaresw",
+        updatedAt: new Date(),
+      },
+      {
+        id: randomUUID(),
+        section: "discord_username",
+        content: "azaresw",
+        updatedAt: new Date(),
+      },
+      {
+        id: randomUUID(),
+        section: "website_title",
+        content: "AZARESW",
+        updatedAt: new Date(),
+      },
+      {
+        id: randomUUID(),
+        section: "hero_subtitle",
+        content: "Discord Bot Developer",
+        updatedAt: new Date(),
+      },
+      {
+        id: randomUUID(),
+        section: "contact_availability",
+        content: "Available worldwide",
+        updatedAt: new Date(),
+      },
+      {
+        id: randomUUID(),
+        section: "contact_response_time",
+        content: "Usually responds within 24 hours",
+        updatedAt: new Date(),
+      },
+      {
+        id: randomUUID(),
+        section: "footer_text",
+        content: "I'm always excited to work on innovative Discord bot projects and collaborate with passionate communities. Let's create something extraordinary together!",
+        updatedAt: new Date(),
       }
     ];
 

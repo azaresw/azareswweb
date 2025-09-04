@@ -95,6 +95,15 @@ export default function Home() {
 
   const aboutContent = content.find(c => c.section === "about")?.content || 
     "I'm a passionate Discord bot developer specializing in creating powerful, scalable, and user-friendly bots that enhance server communities.";
+  
+  const emailContent = content.find(c => c.section === "email")?.content || "contact@azaresw.dev";
+  const githubUsername = content.find(c => c.section === "github_username")?.content || "azaresw";
+  const discordUsername = content.find(c => c.section === "discord_username")?.content || "azaresw";
+  const websiteTitle = content.find(c => c.section === "website_title")?.content || "AZARESW";
+  const heroSubtitle = content.find(c => c.section === "hero_subtitle")?.content || "Discord Bot Developer";
+  const contactAvailability = content.find(c => c.section === "contact_availability")?.content || "Available worldwide";
+  const contactResponseTime = content.find(c => c.section === "contact_response_time")?.content || "Usually responds within 24 hours";
+  const footerText = content.find(c => c.section === "footer_text")?.content || "I'm always excited to work on innovative Discord bot projects and collaborate with passionate communities. Let's create something extraordinary together!";
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -129,7 +138,7 @@ export default function Home() {
           <div className="relative z-10 text-center">
             {/* Large Title */}
             <h1 className="text-8xl lg:text-9xl font-black mb-8 gradient-text animate-pulse-slow">
-              AZARESW
+              {websiteTitle}
             </h1>
 
             {/* Discord Profile Card */}

@@ -371,59 +371,81 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
 
           {activeSection === "content" && (
             <div>
-              <h3 className="text-2xl font-bold text-foreground mb-6">Edit Content</h3>
-              <div className="space-y-4">
-                {content.map((item) => (
-                  <Card key={item.section} className="glassmorphic border-border/50">
-                    <CardContent className="p-6">
-                      <h4 className="text-lg font-semibold text-foreground mb-4 capitalize">
-                        {item.section} Section
-                      </h4>
-                      {editingContent?.section === item.section ? (
-                        <div className="space-y-4">
-                          <Textarea
-                            data-testid={`textarea-edit-content-${item.section}`}
-                            value={editingContent.content}
-                            onChange={(e) => setEditingContent({ ...editingContent, content: e.target.value })}
-                            rows={6}
-                            className="bg-input border-border"
-                          />
-                          <div className="flex space-x-2">
+              <h3 className="text-2xl font-bold text-foreground mb-6">Edit All Site Content</h3>
+              <p className="text-muted-foreground mb-6">
+                Customize all the text content on your website, including contact information, titles, and descriptions.
+              </p>
+              
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {content.map((item) => {
+                  const isLongContent = ['about', 'contact', 'footer_text'].includes(item.section);
+                  const friendlyName = item.section.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                  
+                  return (
+                    <Card key={item.section} className="glassmorphic border-border/50">
+                      <CardContent className="p-6">
+                        <h4 className="text-lg font-semibold text-foreground mb-4">
+                          {friendlyName}
+                        </h4>
+                        {editingContent?.section === item.section ? (
+                          <div className="space-y-4">
+                            {isLongContent ? (
+                              <Textarea
+                                data-testid={`textarea-edit-content-${item.section}`}
+                                value={editingContent.content}
+                                onChange={(e) => setEditingContent({ ...editingContent, content: e.target.value })}
+                                rows={4}
+                                className="bg-input border-border"
+                                placeholder={`Enter ${friendlyName.toLowerCase()}...`}
+                              />
+                            ) : (
+                              <Input
+                                data-testid={`input-edit-content-${item.section}`}
+                                value={editingContent.content}
+                                onChange={(e) => setEditingContent({ ...editingContent, content: e.target.value })}
+                                className="bg-input border-border"
+                                placeholder={`Enter ${friendlyName.toLowerCase()}...`}
+                              />
+                            )}
+                            <div className="flex space-x-2">
+                              <Button
+                                data-testid={`button-save-content-${item.section}`}
+                                onClick={() => handleContentUpdate(editingContent)}
+                                disabled={updateContentMutation.isPending}
+                                className="bg-gradient-to-r from-primary to-accent"
+                              >
+                                <Save className="w-4 h-4 mr-2" />
+                                Save
+                              </Button>
+                              <Button
+                                data-testid={`button-cancel-content-${item.section}`}
+                                variant="outline"
+                                onClick={() => setEditingContent(null)}
+                              >
+                                Cancel
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div>
+                            <p className="text-muted-foreground mb-4 break-words">
+                              {item.content.length > 100 ? `${item.content.substring(0, 100)}...` : item.content}
+                            </p>
                             <Button
-                              data-testid={`button-save-content-${item.section}`}
-                              onClick={() => handleContentUpdate(editingContent)}
-                              disabled={updateContentMutation.isPending}
-                              className="bg-gradient-to-r from-primary to-accent"
-                            >
-                              <Save className="w-4 h-4 mr-2" />
-                              Save
-                            </Button>
-                            <Button
-                              data-testid={`button-cancel-content-${item.section}`}
+                              data-testid={`button-edit-content-${item.section}`}
+                              size="sm"
                               variant="outline"
-                              onClick={() => setEditingContent(null)}
+                              onClick={() => setEditingContent(item)}
                             >
-                              Cancel
+                              <Edit className="w-4 h-4 mr-2" />
+                              Edit
                             </Button>
                           </div>
-                        </div>
-                      ) : (
-                        <div>
-                          <p className="text-muted-foreground mb-4">{item.content}</p>
-                          <Button
-                            data-testid={`button-edit-content-${item.section}`}
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setEditingContent(item)}
-                          >
-                            <Edit className="w-4 h-4 mr-2" />
-                            Edit
-                          </Button>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                ))}
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
               </div>
             </div>
           )}
