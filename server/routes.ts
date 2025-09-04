@@ -1,0 +1,177 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { discordService } from "./services/discord";
+import bcrypt from "bcrypt";
+import { insertBotSchema, insertContentSchema } from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Discord user data
+  app.get("/api/discord/user", async (req, res) => {
+    try {
+      // Try to get from storage first
+      let storedUser = await storage.getDiscordUser();
+      
+      // If not in storage or data is old (older than 1 hour), fetch from Discord
+      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      if (!storedUser || storedUser.lastUpdated < oneHourAgo) {
+        const discordUser = await discordService.getUser('937469219363250176');
+        
+        if (discordUser) {
+          const userData = {
+            id: discordUser.id,
+            username: discordUser.username,
+            displayName: discordUser.global_name || discordUser.username,
+            avatar: discordService.getAvatarUrl(discordUser),
+            status: 'online',
+          };
+          
+          storedUser = await storage.updateDiscordUser(userData);
+        }
+      }
+      
+      res.json(storedUser);
+    } catch (error) {
+      console.error('Error fetching Discord user:', error);
+      res.status(500).json({ error: 'Failed to fetch Discord user data' });
+    }
+  });
+
+  // Bot management
+  app.get("/api/bots", async (req, res) => {
+    try {
+      const bots = await storage.getAllBots();
+      res.json(bots);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch bots' });
+    }
+  });
+
+  app.post("/api/bots", async (req, res) => {
+    try {
+      const validatedData = insertBotSchema.parse(req.body);
+      const bot = await storage.createBot(validatedData);
+      res.status(201).json(bot);
+    } catch (error) {
+      res.status(400).json({ error: 'Invalid bot data' });
+    }
+  });
+
+  app.put("/api/bots/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = insertBotSchema.partial().parse(req.body);
+      const bot = await storage.updateBot(id, validatedData);
+      
+      if (!bot) {
+        return res.status(404).json({ error: 'Bot not found' });
+      }
+      
+      res.json(bot);
+    } catch (error) {
+      res.status(400).json({ error: 'Invalid bot data' });
+    }
+  });
+
+  app.delete("/api/bots/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteBot(id);
+      
+      if (!success) {
+        return res.status(404).json({ error: 'Bot not found' });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to delete bot' });
+    }
+  });
+
+  // Content management
+  app.get("/api/content", async (req, res) => {
+    try {
+      const content = await storage.getAllContent();
+      res.json(content);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch content' });
+    }
+  });
+
+  app.get("/api/content/:section", async (req, res) => {
+    try {
+      const { section } = req.params;
+      const content = await storage.getContent(section);
+      
+      if (!content) {
+        return res.status(404).json({ error: 'Content not found' });
+      }
+      
+      res.json(content);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch content' });
+    }
+  });
+
+  app.put("/api/content/:section", async (req, res) => {
+    try {
+      const { section } = req.params;
+      const { content } = req.body;
+      
+      if (!content || typeof content !== 'string') {
+        return res.status(400).json({ error: 'Content is required' });
+      }
+      
+      const updatedContent = await storage.updateContent(section, content);
+      res.json(updatedContent);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to update content' });
+    }
+  });
+
+  // Admin authentication
+  app.post("/api/admin/login", async (req, res) => {
+    try {
+      const { password } = req.body;
+      
+      // In production, this should be a properly hashed password stored securely
+      const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
+      
+      if (password === adminPassword) {
+        // In production, return a JWT token
+        res.json({ success: true, token: 'admin-token' });
+      } else {
+        res.status(401).json({ error: 'Invalid password' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: 'Authentication error' });
+    }
+  });
+
+  // Bot statistics (mock real-time data)
+  app.get("/api/stats", async (req, res) => {
+    try {
+      const bots = await storage.getAllBots();
+      const totalServers = bots.reduce((sum, bot) => sum + bot.serverCount, 0);
+      
+      const stats = {
+        totalServers,
+        totalUsers: Math.floor(totalServers * 683), // Average users per server
+        commandsToday: Math.floor(Math.random() * 50000) + 30000,
+        uptime: "99.97%",
+        responseTime: `${Math.floor(Math.random() * 50) + 20}ms`,
+        apiCalls: Math.floor(Math.random() * 2000) + 1000,
+        errorRate: "0.02%",
+        activeBots: bots.filter(bot => bot.status === 'online').length,
+        totalBots: bots.length,
+      };
+      
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch stats' });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

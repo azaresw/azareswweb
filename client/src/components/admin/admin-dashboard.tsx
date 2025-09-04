@@ -1,0 +1,411 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { 
+  BarChart3, 
+  Bot, 
+  Edit, 
+  Settings, 
+  LogOut, 
+  Plus,
+  Trash2,
+  Save
+} from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/api";
+
+interface DiscordBot {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  status: string;
+  serverCount: number;
+  category: string;
+  inviteUrl?: string;
+  websiteUrl?: string;
+}
+
+interface SiteContent {
+  section: string;
+  content: string;
+}
+
+interface BotStats {
+  totalServers: number;
+  totalUsers: number;
+  commandsToday: number;
+  uptime: string;
+  activeBots: number;
+  totalBots: number;
+}
+
+interface AdminDashboardProps {
+  onLogout: () => void;
+}
+
+export function AdminDashboard({ onLogout }: AdminDashboardProps) {
+  const [activeSection, setActiveSection] = useState("overview");
+  const [editingBot, setEditingBot] = useState<DiscordBot | null>(null);
+  const [editingContent, setEditingContent] = useState<SiteContent | null>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data: bots = [] } = useQuery<DiscordBot[]>({
+    queryKey: ["/api/bots"],
+  });
+
+  const { data: content = [] } = useQuery<SiteContent[]>({
+    queryKey: ["/api/content"],
+  });
+
+  const { data: stats } = useQuery<BotStats>({
+    queryKey: ["/api/stats"],
+    refetchInterval: 30000,
+  });
+
+  const updateBotMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<DiscordBot> }) => {
+      return apiRequest('PUT', `/api/bots/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/bots"] });
+      setEditingBot(null);
+      toast({
+        title: "Bot Updated",
+        description: "Bot information has been updated successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Update Failed",
+        description: "Failed to update bot information.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteBotMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest('DELETE', `/api/bots/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/bots"] });
+      toast({
+        title: "Bot Removed",
+        description: "Bot has been removed from the showcase.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Delete Failed",
+        description: "Failed to remove bot.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateContentMutation = useMutation({
+    mutationFn: async ({ section, content }: { section: string; content: string }) => {
+      return apiRequest('PUT', `/api/content/${section}`, { content });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/content"] });
+      setEditingContent(null);
+      toast({
+        title: "Content Updated",
+        description: "Content has been updated successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Update Failed",
+        description: "Failed to update content.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleBotUpdate = (updatedBot: DiscordBot) => {
+    updateBotMutation.mutate({ id: updatedBot.id, data: updatedBot });
+  };
+
+  const handleContentUpdate = (updatedContent: SiteContent) => {
+    updateContentMutation.mutate(updatedContent);
+  };
+
+  const navItems = [
+    { id: "overview", label: "Overview", icon: BarChart3 },
+    { id: "bots", label: "Manage Bots", icon: Bot },
+    { id: "content", label: "Edit Content", icon: Edit },
+    { id: "settings", label: "Settings", icon: Settings },
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-background/90">
+      <div className="admin-overlay fixed inset-0"></div>
+      <div className="flex h-screen relative z-10">
+        {/* Admin Sidebar */}
+        <div className="w-64 sidebar-glassmorphic p-6">
+          <div className="flex items-center space-x-3 mb-8">
+            <Settings className="w-8 h-8 text-primary" />
+            <h2 className="text-xl font-bold gradient-text">Admin Panel</h2>
+          </div>
+          
+          <nav className="space-y-2">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeSection === item.id;
+              return (
+                <Button
+                  key={item.id}
+                  data-testid={`nav-admin-${item.id}`}
+                  variant="ghost"
+                  onClick={() => setActiveSection(item.id)}
+                  className={`w-full justify-start ${
+                    isActive 
+                      ? "text-primary bg-primary/10 border border-primary/20" 
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                  }`}
+                >
+                  <Icon className="w-4 h-4 mr-3" />
+                  {item.label}
+                </Button>
+              );
+            })}
+          </nav>
+          
+          <Button
+            data-testid="button-admin-logout"
+            onClick={onLogout}
+            variant="ghost"
+            className="w-full mt-8 text-destructive hover:text-destructive-foreground hover:bg-destructive/10"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Logout
+          </Button>
+        </div>
+        
+        {/* Admin Content */}
+        <div className="flex-1 p-6 overflow-auto">
+          {activeSection === "overview" && (
+            <div>
+              <h3 className="text-2xl font-bold text-foreground mb-6">Admin Overview</h3>
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <Card className="glassmorphic border-border/50">
+                  <CardContent className="p-6 text-center">
+                    <div className="text-3xl font-bold gradient-text">{stats?.totalBots || 0}</div>
+                    <div className="text-muted-foreground">Total Bots</div>
+                  </CardContent>
+                </Card>
+                <Card className="glassmorphic border-border/50">
+                  <CardContent className="p-6 text-center">
+                    <div className="text-3xl font-bold gradient-text">{stats?.totalServers.toLocaleString() || "0"}</div>
+                    <div className="text-muted-foreground">Total Servers</div>
+                  </CardContent>
+                </Card>
+                <Card className="glassmorphic border-border/50">
+                  <CardContent className="p-6 text-center">
+                    <div className="text-3xl font-bold gradient-text">{stats ? `${Math.floor(stats.totalUsers / 1000)}K` : "0"}</div>
+                    <div className="text-muted-foreground">Total Users</div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          )}
+
+          {activeSection === "bots" && (
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-2xl font-bold text-foreground">Manage Bots</h3>
+                <Button
+                  data-testid="button-add-bot"
+                  className="bg-gradient-to-r from-primary to-accent"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add New Bot
+                </Button>
+              </div>
+              
+              <div className="space-y-4">
+                {bots.map((bot) => (
+                  <Card key={bot.id} className="glassmorphic border-border/50">
+                    <CardContent className="p-6">
+                      {editingBot?.id === bot.id ? (
+                        <div className="space-y-4">
+                          <Input
+                            data-testid={`input-edit-bot-name-${bot.id}`}
+                            value={editingBot.name}
+                            onChange={(e) => setEditingBot({ ...editingBot, name: e.target.value })}
+                            placeholder="Bot Name"
+                            className="bg-input border-border"
+                          />
+                          <Textarea
+                            data-testid={`textarea-edit-bot-description-${bot.id}`}
+                            value={editingBot.description}
+                            onChange={(e) => setEditingBot({ ...editingBot, description: e.target.value })}
+                            placeholder="Bot Description"
+                            className="bg-input border-border"
+                          />
+                          <div className="grid grid-cols-2 gap-4">
+                            <Input
+                              data-testid={`input-edit-bot-servers-${bot.id}`}
+                              type="number"
+                              value={editingBot.serverCount}
+                              onChange={(e) => setEditingBot({ ...editingBot, serverCount: parseInt(e.target.value) || 0 })}
+                              placeholder="Server Count"
+                              className="bg-input border-border"
+                            />
+                            <select
+                              data-testid={`select-edit-bot-status-${bot.id}`}
+                              value={editingBot.status}
+                              onChange={(e) => setEditingBot({ ...editingBot, status: e.target.value })}
+                              className="px-4 py-2 bg-input border border-border rounded-lg text-foreground"
+                            >
+                              <option value="online">Online</option>
+                              <option value="offline">Offline</option>
+                              <option value="beta">Beta</option>
+                            </select>
+                          </div>
+                          <div className="flex space-x-2">
+                            <Button
+                              data-testid={`button-save-bot-${bot.id}`}
+                              onClick={() => handleBotUpdate(editingBot)}
+                              disabled={updateBotMutation.isPending}
+                              className="bg-gradient-to-r from-primary to-accent"
+                            >
+                              <Save className="w-4 h-4 mr-2" />
+                              Save
+                            </Button>
+                            <Button
+                              data-testid={`button-cancel-edit-${bot.id}`}
+                              variant="outline"
+                              onClick={() => setEditingBot(null)}
+                            >
+                              Cancel
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h4 className="text-lg font-semibold text-foreground">{bot.name}</h4>
+                            <p className="text-muted-foreground">{bot.description}</p>
+                            <div className="flex items-center space-x-4 mt-2">
+                              <Badge variant={bot.status === 'online' ? 'default' : 'secondary'}>
+                                {bot.status}
+                              </Badge>
+                              <span className="text-sm text-muted-foreground">
+                                {bot.serverCount.toLocaleString()} servers
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex space-x-2">
+                            <Button
+                              data-testid={`button-edit-bot-${bot.id}`}
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setEditingBot(bot)}
+                            >
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              data-testid={`button-delete-bot-${bot.id}`}
+                              size="sm"
+                              variant="outline"
+                              onClick={() => deleteBotMutation.mutate(bot.id)}
+                              disabled={deleteBotMutation.isPending}
+                              className="text-destructive hover:text-destructive-foreground hover:bg-destructive/10"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeSection === "content" && (
+            <div>
+              <h3 className="text-2xl font-bold text-foreground mb-6">Edit Content</h3>
+              <div className="space-y-4">
+                {content.map((item) => (
+                  <Card key={item.section} className="glassmorphic border-border/50">
+                    <CardContent className="p-6">
+                      <h4 className="text-lg font-semibold text-foreground mb-4 capitalize">
+                        {item.section} Section
+                      </h4>
+                      {editingContent?.section === item.section ? (
+                        <div className="space-y-4">
+                          <Textarea
+                            data-testid={`textarea-edit-content-${item.section}`}
+                            value={editingContent.content}
+                            onChange={(e) => setEditingContent({ ...editingContent, content: e.target.value })}
+                            rows={6}
+                            className="bg-input border-border"
+                          />
+                          <div className="flex space-x-2">
+                            <Button
+                              data-testid={`button-save-content-${item.section}`}
+                              onClick={() => handleContentUpdate(editingContent)}
+                              disabled={updateContentMutation.isPending}
+                              className="bg-gradient-to-r from-primary to-accent"
+                            >
+                              <Save className="w-4 h-4 mr-2" />
+                              Save
+                            </Button>
+                            <Button
+                              data-testid={`button-cancel-content-${item.section}`}
+                              variant="outline"
+                              onClick={() => setEditingContent(null)}
+                            >
+                              Cancel
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div>
+                          <p className="text-muted-foreground mb-4">{item.content}</p>
+                          <Button
+                            data-testid={`button-edit-content-${item.section}`}
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setEditingContent(item)}
+                          >
+                            <Edit className="w-4 h-4 mr-2" />
+                            Edit
+                          </Button>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeSection === "settings" && (
+            <div>
+              <h3 className="text-2xl font-bold text-foreground mb-6">Settings</h3>
+              <Card className="glassmorphic border-border/50">
+                <CardContent className="p-6">
+                  <p className="text-muted-foreground">
+                    System settings - Configure API keys, update contact information, and manage site preferences.
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
