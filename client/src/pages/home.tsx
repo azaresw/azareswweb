@@ -95,7 +95,7 @@ export default function Home() {
 
   const aboutContent = content.find(c => c.section === "about")?.content || 
     "I'm a passionate Discord bot developer specializing in creating powerful, scalable, and user-friendly bots that enhance server communities.";
-  
+
   const emailContent = content.find(c => c.section === "email")?.content || "contact@azaresw.dev";
   const githubUsername = content.find(c => c.section === "github_username")?.content || "azaresw";
   const discordUsername = content.find(c => c.section === "discord_username")?.content || "azaresw";
@@ -107,13 +107,13 @@ export default function Home() {
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // In a real implementation, this would send to your contact API
     toast({
       title: "Message Sent!",
       description: "Thank you for your message. I'll get back to you within 24 hours.",
     });
-    
+
     setContactForm({
       name: "",
       email: "",
@@ -125,7 +125,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-background/90">
       <Sidebar />
-      
+
       <div className="pl-64">
         {/* Hero Section */}
         <section className="min-h-screen flex flex-col items-center justify-center px-6 relative overflow-hidden">
@@ -174,39 +174,7 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Bot Status Widget */}
-          <Card className="absolute bottom-8 right-8 w-80 glassmorphic border-border/50">
-            <CardContent className="p-4">
-              <div className="flex items-center space-x-3 mb-2">
-                <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-600 rounded-lg flex items-center justify-center">
-                  <Bot className="w-4 h-4 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-medium text-foreground">BOT STATUS</h3>
-                  <p className="text-xs text-muted-foreground">Live • Online & Running</p>
-                </div>
-              </div>
-              <div className="flex items-center justify-between mb-3">
-                <Badge className="bg-green-500/20 text-green-400 border-green-500/30">LIVE</Badge>
-                <div className="flex items-center space-x-2">
-                  <Button size="sm" variant="ghost" className="w-6 h-6 p-0">
-                    <Play className="w-3 h-3" />
-                  </Button>
-                  <Button size="sm" variant="ghost" className="w-6 h-6 p-0">
-                    <ExternalLink className="w-3 h-3" />
-                  </Button>
-                </div>
-              </div>
-              <Button 
-                data-testid="button-bot-dashboard"
-                size="sm" 
-                className="w-full bg-gradient-to-r from-primary to-accent"
-              >
-                <Settings className="w-3 h-3 mr-1" />
-                Open Bot Dashboard
-              </Button>
-            </CardContent>
-          </Card>
+          {/* Bot Status Widget is removed as per user request */}
         </section>
 
         {/* About Section */}
@@ -291,7 +259,7 @@ export default function Home() {
           <div className="max-w-6xl mx-auto">
             <h2 className="text-4xl font-bold gradient-text text-center mb-4">My Discord Bots</h2>
             <p className="text-center text-muted-foreground mb-12">A collection of my Discord bots, each designed to enhance server communities.</p>
-            
+
             <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
               {bots.map((bot) => (
                 <BotCard key={bot.id} bot={bot} />
@@ -304,7 +272,7 @@ export default function Home() {
         <section id="stats" className="py-20 px-6">
           <div className="max-w-6xl mx-auto">
             <h2 className="text-4xl font-bold gradient-text text-center mb-12">Live Bot Statistics</h2>
-            
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               <Card className="glassmorphic border-border/50">
                 <CardContent className="p-6">
@@ -315,7 +283,7 @@ export default function Home() {
                       <span className="text-sm text-green-400">ONLINE</span>
                     </div>
                   </div>
-                  
+
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground flex items-center">
@@ -357,7 +325,7 @@ export default function Home() {
                       <ExternalLink className="w-4 h-4" />
                     </Button>
                   </div>
-                  
+
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">Response Time</span>
@@ -456,7 +424,7 @@ export default function Home() {
                 <Card className="glassmorphic border-border/50">
                   <CardContent className="p-6">
                     <h3 className="text-xl font-semibold text-foreground mb-6">Contact Methods</h3>
-                    
+
                     <div className="space-y-4">
                       <a 
                         data-testid="link-contact-email"

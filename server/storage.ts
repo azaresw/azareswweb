@@ -40,7 +40,7 @@ export class MemStorage implements IStorage {
     this.bots = new Map();
     this.content = new Map();
     this.settings = new Map();
-    
+
     // Initialize with default content
     this.initializeDefaultContent();
     this.initializeDefaultBots();
@@ -117,7 +117,7 @@ export class MemStorage implements IStorage {
   }
 
   private initializeDefaultBots() {
-    // No default bots - start with empty bot collection
+    // Initialize with empty bots array - will be populated when you create real bots
     // Bots will be added through the admin panel
   }
 
