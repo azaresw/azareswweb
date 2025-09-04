@@ -441,45 +441,67 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
                     </p>
                     
                     <div className="space-y-4">
-                      {settings.filter(s => ['discord_bot_token', 'discord_user_id'].includes(s.key)).map((setting) => (
-                        <div key={setting.key} className="space-y-2">
-                          <label className="text-sm font-medium text-foreground capitalize">
-                            {setting.key.replace('_', ' ')}
-                          </label>
-                          <div className="flex items-center space-x-2">
-                            <Input
-                              data-testid={`input-setting-${setting.key}`}
-                              type={setting.key.includes('token') ? 'password' : 'text'}
-                              value={editingSettings[setting.key] !== undefined ? editingSettings[setting.key] : setting.value}
-                              onChange={(e) => setEditingSettings({ ...editingSettings, [setting.key]: e.target.value })}
-                              placeholder={setting.key === 'discord_bot_token' ? 'Your Discord Bot Token' : 'Your Discord User ID'}
-                              className="bg-input border-border flex-1"
-                            />
-                            <Button
-                              data-testid={`button-save-setting-${setting.key}`}
-                              size="sm"
-                              onClick={() => {
-                                const value = editingSettings[setting.key] !== undefined ? editingSettings[setting.key] : setting.value;
-                                handleSettingsUpdate(setting.key, value);
-                              }}
-                              disabled={updateSettingsMutation.isPending}
-                              className="bg-gradient-to-r from-primary to-accent"
-                            >
-                              <Save className="w-4 h-4" />
-                            </Button>
-                          </div>
-                          {setting.key === 'discord_bot_token' && (
-                            <p className="text-xs text-muted-foreground">
-                              Get your bot token from Discord Developer Portal
-                            </p>
-                          )}
-                          {setting.key === 'discord_user_id' && (
-                            <p className="text-xs text-muted-foreground">
-                              Your Discord user ID (enable Developer Mode in Discord to copy ID)
-                            </p>
-                          )}
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-foreground">
+                          Discord Bot Token
+                        </label>
+                        <div className="flex items-center space-x-2">
+                          <Input
+                            data-testid="input-setting-discord_bot_token"
+                            type="password"
+                            value={editingSettings['discord_bot_token'] !== undefined ? editingSettings['discord_bot_token'] : (settings.find(s => s.key === 'discord_bot_token')?.value || '')}
+                            onChange={(e) => setEditingSettings({ ...editingSettings, 'discord_bot_token': e.target.value })}
+                            placeholder="Your Discord Bot Token"
+                            className="bg-input border-border flex-1"
+                          />
+                          <Button
+                            data-testid="button-save-setting-discord_bot_token"
+                            size="sm"
+                            onClick={() => {
+                              const value = editingSettings['discord_bot_token'] !== undefined ? editingSettings['discord_bot_token'] : (settings.find(s => s.key === 'discord_bot_token')?.value || '');
+                              handleSettingsUpdate('discord_bot_token', value);
+                            }}
+                            disabled={updateSettingsMutation.isPending}
+                            className="bg-gradient-to-r from-primary to-accent"
+                          >
+                            <Save className="w-4 h-4" />
+                          </Button>
                         </div>
-                      ))}
+                        <p className="text-xs text-muted-foreground">
+                          Get your bot token from Discord Developer Portal
+                        </p>
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-foreground">
+                          Discord User ID
+                        </label>
+                        <div className="flex items-center space-x-2">
+                          <Input
+                            data-testid="input-setting-discord_user_id"
+                            type="text"
+                            value={editingSettings['discord_user_id'] !== undefined ? editingSettings['discord_user_id'] : (settings.find(s => s.key === 'discord_user_id')?.value || '')}
+                            onChange={(e) => setEditingSettings({ ...editingSettings, 'discord_user_id': e.target.value })}
+                            placeholder="Your Discord User ID"
+                            className="bg-input border-border flex-1"
+                          />
+                          <Button
+                            data-testid="button-save-setting-discord_user_id"
+                            size="sm"
+                            onClick={() => {
+                              const value = editingSettings['discord_user_id'] !== undefined ? editingSettings['discord_user_id'] : (settings.find(s => s.key === 'discord_user_id')?.value || '');
+                              handleSettingsUpdate('discord_user_id', value);
+                            }}
+                            disabled={updateSettingsMutation.isPending}
+                            className="bg-gradient-to-r from-primary to-accent"
+                          >
+                            <Save className="w-4 h-4" />
+                          </Button>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Your Discord user ID (enable Developer Mode in Discord to copy ID)
+                        </p>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
