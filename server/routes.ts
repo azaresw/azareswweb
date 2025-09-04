@@ -50,7 +50,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const bots = await storage.getAllBots();
       res.json(bots);
     } catch (error) {
-      res.status(500).json({ error: 'Failed to fetch bots' });
+      console.error('Error fetching bots:', error);
+      res.status(500).json({ error: 'Failed to fetch bots - check MongoDB connection' });
     }
   });
 
@@ -66,7 +67,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.status(201).json(bot);
     } catch (error) {
-      res.status(400).json({ error: 'Invalid bot data' });
+      console.error('Error creating bot:', error);
+      if (error.message && error.message.includes('buffering timed out')) {
+        res.status(500).json({ error: 'Database connection timeout - check MongoDB connection' });
+      } else {
+        res.status(400).json({ error: 'Failed to create bot' });
+      }
     }
   });
 

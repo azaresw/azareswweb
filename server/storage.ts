@@ -6,11 +6,24 @@ import mongoose from 'mongoose';
 const connectDB = async () => {
   try {
     if (mongoose.connection.readyState === 0) {
-      await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/discord_bot_manager');
+      const mongoUri = process.env.MONGODB_URI;
+      console.log('Attempting to connect to MongoDB...');
+      console.log('MongoDB URI exists:', !!mongoUri);
+      
+      if (!mongoUri) {
+        console.error('MONGODB_URI environment variable is not set!');
+        return;
+      }
+      
+      await mongoose.connect(mongoUri, {
+        serverSelectionTimeoutMS: 5000, // Timeout after 5s instead of 30s
+        connectTimeoutMS: 10000, // How long connection attempt takes
+      });
       console.log('MongoDB connected successfully');
     }
   } catch (error) {
     console.error('MongoDB connection error:', error);
+    console.log('Make sure your MONGODB_URI is correct and the database is accessible');
   }
 };
 
