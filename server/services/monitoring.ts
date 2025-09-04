@@ -31,20 +31,49 @@ export class MonitoringService {
   private async pingBot(botId: string, url: string) {
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
 
-      const response = await fetch(url, {
-        method: 'HEAD',
-        signal: controller.signal,
-      });
+      // Try HEAD request first
+      let response;
+      try {
+        response = await fetch(url, {
+          method: 'HEAD',
+          signal: controller.signal,
+        });
+      } catch (headError) {
+        // If HEAD fails, try GET request (some servers don't support HEAD)
+        response = await fetch(url, {
+          method: 'GET',
+          signal: controller.signal,
+        });
+      }
 
       clearTimeout(timeoutId);
 
       const isOnline = response.ok;
+      console.log(`[Monitor] Bot ${botId}: ${url} -> ${response.status} (${isOnline ? 'online' : 'offline'})`);
+      
       await storage.updateBotStatus(botId, isOnline ? 'online' : 'offline');
       
+      // Update uptime tracking
+      const bot = await storage.getBot(botId);
+      if (bot) {
+        const currentUptime = bot.uptime || 0;
+        const newUptime = isOnline ? Math.min(100, currentUptime + 0.5) : Math.max(0, currentUptime - 2);
+        await storage.updateBotUptime(botId, newUptime);
+      }
+      
     } catch (error) {
+      console.log(`[Monitor] Bot ${botId}: ${url} -> ERROR (${error.message})`);
       await storage.updateBotStatus(botId, 'offline');
+      
+      // Update uptime tracking for offline
+      const bot = await storage.getBot(botId);
+      if (bot) {
+        const currentUptime = bot.uptime || 0;
+        const newUptime = Math.max(0, currentUptime - 2);
+        await storage.updateBotUptime(botId, newUptime);
+      }
     }
   }
 

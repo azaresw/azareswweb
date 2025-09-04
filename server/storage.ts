@@ -1,4 +1,3 @@
-
 import { type User, type InsertUser, type DiscordBot, type InsertBot, type SiteContent, type InsertContent, type DiscordUser, type InsertDiscordUser, type Settings, type InsertSettings } from "@shared/schema";
 import mongoose from 'mongoose';
 
@@ -9,12 +8,12 @@ const connectDB = async () => {
       const mongoUri = process.env.MONGODB_URI;
       console.log('Attempting to connect to MongoDB...');
       console.log('MongoDB URI exists:', !!mongoUri);
-      
+
       if (!mongoUri) {
         console.error('MONGODB_URI environment variable is not set!');
         return;
       }
-      
+
       await mongoose.connect(mongoUri, {
         serverSelectionTimeoutMS: 5000, // Timeout after 5s instead of 30s
         connectTimeoutMS: 10000, // How long connection attempt takes
@@ -93,6 +92,7 @@ export interface IStorage {
   updateBot(id: string, bot: Partial<InsertBot>): Promise<DiscordBot | undefined>;
   deleteBot(id: string): Promise<boolean>;
   updateBotStatus(id: string, status: 'online' | 'offline'): Promise<void>;
+  updateBotUptime(id: string, uptime: number): Promise<void>;
 
   // Site Content
   getContent(section: string): Promise<SiteContent | undefined>;
@@ -182,6 +182,12 @@ export class MongoStorage implements IStorage {
       uptime: Math.max(0, uptime)
     });
   }
+
+  async updateBotUptime(id: string, uptime: number): Promise<void> {
+    await connectDB();
+    await DiscordBotModel.findByIdAndUpdate(id, { uptime });
+  }
+
 
   // Site Content
   async getContent(section: string): Promise<SiteContent | undefined> {
