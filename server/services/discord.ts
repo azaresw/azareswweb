@@ -7,14 +7,11 @@ interface DiscordUser {
 
 export class DiscordService {
   private baseUrl = 'https://discord.com/api/v10';
-  private token: string;
 
-  constructor() {
-    this.token = process.env.DISCORD_BOT_TOKEN || process.env.DISCORD_TOKEN || '';
-  }
-
-  async getUser(userId: string): Promise<DiscordUser | null> {
-    if (!this.token) {
+  async getUser(userId: string, token?: string): Promise<DiscordUser | null> {
+    const botToken = token || process.env.DISCORD_BOT_TOKEN || process.env.DISCORD_TOKEN || '';
+    
+    if (!botToken) {
       console.warn('Discord token not provided, returning null');
       return null;
     }
@@ -22,7 +19,7 @@ export class DiscordService {
     try {
       const response = await fetch(`${this.baseUrl}/users/${userId}`, {
         headers: {
-          'Authorization': `Bot ${this.token}`,
+          'Authorization': `Bot ${botToken}`,
           'Content-Type': 'application/json',
         },
       });

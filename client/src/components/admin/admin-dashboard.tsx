@@ -35,6 +35,11 @@ interface SiteContent {
   content: string;
 }
 
+interface Settings {
+  key: string;
+  value: string;
+}
+
 interface BotStats {
   totalServers: number;
   totalUsers: number;
@@ -52,6 +57,7 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
   const [activeSection, setActiveSection] = useState("overview");
   const [editingBot, setEditingBot] = useState<DiscordBot | null>(null);
   const [editingContent, setEditingContent] = useState<SiteContent | null>(null);
+  const [editingSettings, setEditingSettings] = useState<{[key: string]: string}>({});
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -61,6 +67,10 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
 
   const { data: content = [] } = useQuery<SiteContent[]>({
     queryKey: ["/api/content"],
+  });
+
+  const { data: settings = [] } = useQuery<Settings[]>({
+    queryKey: ["/api/settings"],
   });
 
   const { data: stats } = useQuery<BotStats>({
@@ -130,12 +140,38 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
     },
   });
 
+  const updateSettingsMutation = useMutation({
+    mutationFn: async ({ key, value }: { key: string; value: string }) => {
+      return apiRequest('PUT', `/api/settings/${key}`, { value });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/discord/user"] }); // Refresh Discord user data
+      setEditingSettings({});
+      toast({
+        title: "Settings Updated",
+        description: "Settings have been updated successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Update Failed",
+        description: "Failed to update settings.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleBotUpdate = (updatedBot: DiscordBot) => {
     updateBotMutation.mutate({ id: updatedBot.id, data: updatedBot });
   };
 
   const handleContentUpdate = (updatedContent: SiteContent) => {
     updateContentMutation.mutate(updatedContent);
+  };
+
+  const handleSettingsUpdate = (key: string, value: string) => {
+    updateSettingsMutation.mutate({ key, value });
   };
 
   const navItems = [
@@ -395,13 +431,83 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
           {activeSection === "settings" && (
             <div>
               <h3 className="text-2xl font-bold text-foreground mb-6">Settings</h3>
-              <Card className="glassmorphic border-border/50">
-                <CardContent className="p-6">
-                  <p className="text-muted-foreground">
-                    System settings - Configure API keys, update contact information, and manage site preferences.
-                  </p>
-                </CardContent>
-              </Card>
+              
+              <div className="space-y-6">
+                <Card className="glassmorphic border-border/50">
+                  <CardContent className="p-6">
+                    <h4 className="text-lg font-semibold text-foreground mb-4">Discord Configuration</h4>
+                    <p className="text-sm text-muted-foreground mb-6">
+                      Configure your Discord bot token and user ID to fetch real data from Discord API.
+                    </p>
+                    
+                    <div className="space-y-4">
+                      {settings.filter(s => ['discord_bot_token', 'discord_user_id'].includes(s.key)).map((setting) => (
+                        <div key={setting.key} className="space-y-2">
+                          <label className="text-sm font-medium text-foreground capitalize">
+                            {setting.key.replace('_', ' ')}
+                          </label>
+                          <div className="flex items-center space-x-2">
+                            <Input
+                              data-testid={`input-setting-${setting.key}`}
+                              type={setting.key.includes('token') ? 'password' : 'text'}
+                              value={editingSettings[setting.key] !== undefined ? editingSettings[setting.key] : setting.value}
+                              onChange={(e) => setEditingSettings({ ...editingSettings, [setting.key]: e.target.value })}
+                              placeholder={setting.key === 'discord_bot_token' ? 'Your Discord Bot Token' : 'Your Discord User ID'}
+                              className="bg-input border-border flex-1"
+                            />
+                            <Button
+                              data-testid={`button-save-setting-${setting.key}`}
+                              size="sm"
+                              onClick={() => {
+                                const value = editingSettings[setting.key] !== undefined ? editingSettings[setting.key] : setting.value;
+                                handleSettingsUpdate(setting.key, value);
+                              }}
+                              disabled={updateSettingsMutation.isPending}
+                              className="bg-gradient-to-r from-primary to-accent"
+                            >
+                              <Save className="w-4 h-4" />
+                            </Button>
+                          </div>
+                          {setting.key === 'discord_bot_token' && (
+                            <p className="text-xs text-muted-foreground">
+                              Get your bot token from Discord Developer Portal
+                            </p>
+                          )}
+                          {setting.key === 'discord_user_id' && (
+                            <p className="text-xs text-muted-foreground">
+                              Your Discord user ID (enable Developer Mode in Discord to copy ID)
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+                
+                <Card className="glassmorphic border-border/50">
+                  <CardContent className="p-6">
+                    <h4 className="text-lg font-semibold text-foreground mb-4">How to Setup</h4>
+                    <div className="space-y-3 text-sm text-muted-foreground">
+                      <div className="flex items-start space-x-2">
+                        <span className="text-primary font-semibold">1.</span>
+                        <span>Go to Discord Developer Portal and create a bot application</span>
+                      </div>
+                      <div className="flex items-start space-x-2">
+                        <span className="text-primary font-semibold">2.</span>
+                        <span>Copy the bot token and paste it above</span>
+                      </div>
+                      <div className="flex items-start space-x-2">
+                        <span className="text-primary font-semibold">3.</span>
+                        <span>Enable Developer Mode in Discord, right-click your profile, and copy your User ID</span>
+                      </div>
+                      <div className="flex items-start space-x-2">
+                        <span className="text-primary font-semibold">4.</span>
+                        <span>Save both settings to enable real Discord integration</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
           )}
         </div>

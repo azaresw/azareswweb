@@ -39,6 +39,13 @@ export const discordUser = pgTable("discord_user", {
   lastUpdated: timestamp("last_updated").defaultNow(),
 });
 
+export const settings = pgTable("settings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  key: text("key").notNull().unique(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -58,6 +65,11 @@ export const insertDiscordUserSchema = createInsertSchema(discordUser).omit({
   lastUpdated: true,
 });
 
+export const insertSettingsSchema = createInsertSchema(settings).omit({
+  id: true,
+  updatedAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type DiscordBot = typeof discordBots.$inferSelect;
@@ -66,3 +78,5 @@ export type SiteContent = typeof siteContent.$inferSelect;
 export type InsertContent = z.infer<typeof insertContentSchema>;
 export type DiscordUser = typeof discordUser.$inferSelect;
 export type InsertDiscordUser = z.infer<typeof insertDiscordUserSchema>;
+export type Settings = typeof settings.$inferSelect;
+export type InsertSettings = z.infer<typeof insertSettingsSchema>;

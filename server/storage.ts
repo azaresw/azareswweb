@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type DiscordBot, type InsertBot, type SiteContent, type InsertContent, type DiscordUser, type InsertDiscordUser } from "@shared/schema";
+import { type User, type InsertUser, type DiscordBot, type InsertBot, type SiteContent, type InsertContent, type DiscordUser, type InsertDiscordUser, type Settings, type InsertSettings } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -21,6 +21,11 @@ export interface IStorage {
   // Discord User
   getDiscordUser(): Promise<DiscordUser | undefined>;
   updateDiscordUser(user: InsertDiscordUser): Promise<DiscordUser>;
+
+  // Settings
+  getSetting(key: string): Promise<Settings | undefined>;
+  setSetting(key: string, value: string): Promise<Settings>;
+  getAllSettings(): Promise<Settings[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -28,15 +33,18 @@ export class MemStorage implements IStorage {
   private bots: Map<string, DiscordBot>;
   private content: Map<string, SiteContent>;
   private discordUser: DiscordUser | undefined;
+  private settings: Map<string, Settings>;
 
   constructor() {
     this.users = new Map();
     this.bots = new Map();
     this.content = new Map();
+    this.settings = new Map();
     
     // Initialize with default content
     this.initializeDefaultContent();
     this.initializeDefaultBots();
+    this.initializeDefaultSettings();
   }
 
   private initializeDefaultContent() {
@@ -63,6 +71,27 @@ export class MemStorage implements IStorage {
   private initializeDefaultBots() {
     // No default bots - start with empty bot collection
     // Bots will be added through the admin panel
+  }
+
+  private initializeDefaultSettings() {
+    const defaultSettings = [
+      {
+        id: randomUUID(),
+        key: "discord_bot_token",
+        value: "",
+        updatedAt: new Date(),
+      },
+      {
+        id: randomUUID(),
+        key: "discord_user_id",
+        value: "937469219363250176",
+        updatedAt: new Date(),
+      },
+    ];
+
+    defaultSettings.forEach(setting => {
+      this.settings.set(setting.key, setting);
+    });
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -160,6 +189,26 @@ export class MemStorage implements IStorage {
     };
     this.discordUser = discordUser;
     return discordUser;
+  }
+
+  async getSetting(key: string): Promise<Settings | undefined> {
+    return this.settings.get(key);
+  }
+
+  async setSetting(key: string, value: string): Promise<Settings> {
+    const existing = this.settings.get(key);
+    const setting: Settings = {
+      id: existing?.id || randomUUID(),
+      key,
+      value,
+      updatedAt: new Date(),
+    };
+    this.settings.set(key, setting);
+    return setting;
+  }
+
+  async getAllSettings(): Promise<Settings[]> {
+    return Array.from(this.settings.values());
   }
 }
 

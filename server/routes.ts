@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { discordService } from "./services/discord";
 import bcrypt from "bcrypt";
-import { insertBotSchema, insertContentSchema } from "@shared/schema";
+import { insertBotSchema, insertContentSchema, insertSettingsSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Discord user data
@@ -15,18 +15,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // If not in storage or data is old (older than 1 hour), fetch from Discord
       const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
       if (!storedUser || storedUser.lastUpdated < oneHourAgo) {
-        const discordUser = await discordService.getUser('937469219363250176');
+        // Get Discord user ID and token from settings
+        const userIdSetting = await storage.getSetting('discord_user_id');
+        const tokenSetting = await storage.getSetting('discord_bot_token');
         
-        if (discordUser) {
-          const userData = {
-            id: discordUser.id,
-            username: discordUser.username,
-            displayName: discordUser.global_name || discordUser.username,
-            avatar: discordService.getAvatarUrl(discordUser),
-            status: 'online',
-          };
+        if (userIdSetting?.value && tokenSetting?.value) {
+          const discordUser = await discordService.getUser(userIdSetting.value, tokenSetting.value);
           
-          storedUser = await storage.updateDiscordUser(userData);
+          if (discordUser) {
+            const userData = {
+              id: discordUser.id,
+              username: discordUser.username,
+              displayName: discordUser.global_name || discordUser.username,
+              avatar: discordService.getAvatarUrl(discordUser),
+              status: 'online',
+            };
+            
+            storedUser = await storage.updateDiscordUser(userData);
+          }
         }
       }
       
@@ -145,6 +151,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     } catch (error) {
       res.status(500).json({ error: 'Authentication error' });
+    }
+  });
+
+  // Settings management
+  app.get("/api/settings", async (req, res) => {
+    try {
+      const settings = await storage.getAllSettings();
+      res.json(settings);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch settings' });
+    }
+  });
+
+  app.put("/api/settings/:key", async (req, res) => {
+    try {
+      const { key } = req.params;
+      const { value } = req.body;
+      
+      if (!value || typeof value !== 'string') {
+        return res.status(400).json({ error: 'Value is required' });
+      }
+      
+      const setting = await storage.setSetting(key, value);
+      res.json(setting);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to update setting' });
     }
   });
 
