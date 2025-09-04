@@ -59,6 +59,7 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
   const [editingBot, setEditingBot] = useState<DiscordBot | null>(null);
   const [editingContent, setEditingContent] = useState<SiteContent | null>(null);
   const [editingSettings, setEditingSettings] = useState<{[key: string]: string}>({});
+  const [isCreatingBot, setIsCreatingBot] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -77,6 +78,28 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
   const { data: stats } = useQuery<BotStats>({
     queryKey: ["/api/stats"],
     refetchInterval: 30000,
+  });
+
+  const createBotMutation = useMutation({
+    mutationFn: async (data: Omit<DiscordBot, 'id'>) => {
+      return apiRequest('POST', '/api/bots', data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/bots"] });
+      setIsCreatingBot(false);
+      setEditingBot(null);
+      toast({
+        title: "Bot Created",
+        description: "Bot has been created successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Creation Failed",
+        description: "Failed to create bot.",
+        variant: "destructive",
+      });
+    },
   });
 
   const updateBotMutation = useMutation({
@@ -163,8 +186,28 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
     },
   });
 
+  const handleBotCreate = (newBot: Omit<DiscordBot, 'id'>) => {
+    createBotMutation.mutate(newBot);
+  };
+
   const handleBotUpdate = (updatedBot: DiscordBot) => {
     updateBotMutation.mutate({ id: updatedBot.id, data: updatedBot });
+  };
+
+  const handleAddNewBot = () => {
+    setIsCreatingBot(true);
+    setEditingBot({
+      id: 'new',
+      name: '',
+      description: '',
+      icon: '',
+      status: 'online',
+      serverCount: 0,
+      category: 'utility',
+      inviteUrl: '',
+      websiteUrl: '',
+      monitoringUrl: ''
+    });
   };
 
   const handleContentUpdate = (updatedContent: SiteContent) => {
@@ -285,6 +328,7 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
                 <h3 className="text-2xl font-bold text-foreground">Manage Bots</h3>
                 <Button
                   data-testid="button-add-bot"
+                  onClick={handleAddNewBot}
                   className="bg-gradient-to-r from-primary to-accent"
                 >
                   <Plus className="w-4 h-4 mr-2" />
@@ -343,17 +387,27 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
                           <div className="flex space-x-2">
                             <Button
                               data-testid={`button-save-bot-${bot.id}`}
-                              onClick={() => handleBotUpdate(editingBot)}
-                              disabled={updateBotMutation.isPending}
+                              onClick={() => {
+                                if (isCreatingBot) {
+                                  const { id, ...botData } = editingBot;
+                                  handleBotCreate(botData);
+                                } else {
+                                  handleBotUpdate(editingBot);
+                                }
+                              }}
+                              disabled={updateBotMutation.isPending || createBotMutation.isPending}
                               className="bg-gradient-to-r from-primary to-accent"
                             >
                               <Save className="w-4 h-4 mr-2" />
-                              Save
+                              {isCreatingBot ? 'Create' : 'Save'}
                             </Button>
                             <Button
                               data-testid={`button-cancel-edit-${bot.id}`}
                               variant="outline"
-                              onClick={() => setEditingBot(null)}
+                              onClick={() => {
+                                setEditingBot(null);
+                                setIsCreatingBot(false);
+                              }}
                             >
                               Cancel
                             </Button>
