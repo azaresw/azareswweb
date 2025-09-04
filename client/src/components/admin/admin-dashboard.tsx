@@ -28,6 +28,7 @@ interface DiscordBot {
   category: string;
   inviteUrl?: string;
   websiteUrl?: string;
+  monitoringUrl?: string; // Added for monitoring URL
 }
 
 interface SiteContent {
@@ -191,7 +192,7 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
             <Settings className="w-8 h-8 text-primary" />
             <h2 className="text-xl font-bold gradient-text">Admin Panel</h2>
           </div>
-          
+
           <nav className="space-y-2">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -214,7 +215,7 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
               );
             })}
           </nav>
-          
+
           <Button
             data-testid="button-admin-logout"
             onClick={onLogout}
@@ -225,7 +226,7 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
             Logout
           </Button>
         </div>
-        
+
         {/* Admin Content */}
         <div className="flex-1 p-6 overflow-auto">
           {activeSection === "overview" && (
@@ -251,6 +252,30 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
                   </CardContent>
                 </Card>
               </div>
+              {/* Bot Status Section - Conditionally rendered */}
+              {bots.some(bot => bot.monitoringUrl) && stats && (
+                <div className="mt-8">
+                  <h3 className="text-2xl font-bold text-foreground mb-4">Bot Status</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {bots.filter(bot => bot.monitoringUrl).map((bot) => (
+                      <Card key={bot.id} className="glassmorphic border-border/50">
+                        <CardContent className="p-6 flex items-center justify-between">
+                          <div>
+                            <h4 className="text-lg font-semibold text-foreground">{bot.name}</h4>
+                            <p className={`text-sm font-medium ${bot.status === 'online' ? 'text-green-400' : 'text-red-400'}`}>
+                              {bot.status === 'online' ? 'Online' : 'Offline'}
+                            </p>
+                            <div className="text-xs text-muted-foreground">Uptime: {stats.uptime}</div>
+                          </div>
+                          <Badge variant={bot.status === 'online' ? 'default' : 'destructive'}>
+                            {bot.status === 'online' ? 'UP' : 'DOWN'}
+                          </Badge>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -266,7 +291,7 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
                   Add New Bot
                 </Button>
               </div>
-              
+
               <div className="space-y-4">
                 {bots.map((bot) => (
                   <Card key={bot.id} className="glassmorphic border-border/50">
@@ -307,6 +332,14 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
                               <option value="beta">Beta</option>
                             </select>
                           </div>
+                          {/* Added monitoring URL input */}
+                          <Input
+                            data-testid={`input-edit-bot-monitoring-${bot.id}`}
+                            value={editingBot.monitoringUrl || ''}
+                            onChange={(e) => setEditingBot({ ...editingBot!, monitoringUrl: e.target.value })}
+                            placeholder="Monitoring URL (optional) - URL to ping for uptime"
+                            className="bg-input border-border"
+                          />
                           <div className="flex space-x-2">
                             <Button
                               data-testid={`button-save-bot-${bot.id}`}
@@ -339,6 +372,11 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
                                 {bot.serverCount.toLocaleString()} servers
                               </span>
                             </div>
+                            {bot.monitoringUrl && (
+                              <div className="text-sm text-muted-foreground mt-1">
+                                Monitoring: {bot.monitoringUrl}
+                              </div>
+                            )}
                           </div>
                           <div className="flex space-x-2">
                             <Button
@@ -375,12 +413,12 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
               <p className="text-muted-foreground mb-6">
                 Customize all the text content on your website, including contact information, titles, and descriptions.
               </p>
-              
+
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {content.map((item) => {
                   const isLongContent = ['about', 'contact', 'footer_text'].includes(item.section);
                   const friendlyName = item.section.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-                  
+
                   return (
                     <Card key={item.section} className="glassmorphic border-border/50">
                       <CardContent className="p-6">
@@ -453,7 +491,7 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
           {activeSection === "settings" && (
             <div>
               <h3 className="text-2xl font-bold text-foreground mb-6">Settings</h3>
-              
+
               <div className="space-y-6">
                 <Card className="glassmorphic border-border/50">
                   <CardContent className="p-6">
@@ -461,7 +499,7 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
                     <p className="text-sm text-muted-foreground mb-6">
                       Discord integration is now managed securely via environment variables.
                     </p>
-                    
+
                     <div className="space-y-4">
                       <div className="flex items-center justify-between p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
                         <div className="flex items-center space-x-3">
@@ -491,7 +529,7 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
                     </div>
                   </CardContent>
                 </Card>
-                
+
                 <Card className="glassmorphic border-border/50">
                   <CardContent className="p-6">
                     <h4 className="text-lg font-semibold text-foreground mb-4">Security Information</h4>

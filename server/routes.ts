@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { discordService } from "./services/discord";
+import { monitoringService } from "./services/monitoring";
 import bcrypt from "bcrypt";
 import { insertBotSchema, insertContentSchema, insertSettingsSchema } from "@shared/schema";
 
@@ -57,6 +58,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertBotSchema.parse(req.body);
       const bot = await storage.createBot(validatedData);
+      
+      // Start monitoring if URL provided
+      if (bot && validatedData.monitoringUrl) {
+        await monitoringService.updateBotMonitoring(bot.id, validatedData.monitoringUrl);
+      }
+      
       res.status(201).json(bot);
     } catch (error) {
       res.status(400).json({ error: 'Invalid bot data' });
@@ -71,6 +78,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (!bot) {
         return res.status(404).json({ error: 'Bot not found' });
+      }
+
+      // Update monitoring if URL changed
+      if ('monitoringUrl' in validatedData) {
+        await monitoringService.updateBotMonitoring(id, validatedData.monitoringUrl);
       }
       
       res.json(bot);
@@ -193,11 +205,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const bots = await storage.getAllBots();
       const totalServers = bots.reduce((sum, bot) => sum + bot.serverCount, 0);
       
+      const monitoredBots = bots.filter(bot => bot.monitoringUrl);
+      const averageUptime = monitoredBots.length > 0 
+        ? monitoredBots.reduce((sum, bot) => sum + (bot.uptime || 0), 0) / monitoredBots.length
+        : 0;
+
       const stats = {
         totalServers,
         totalUsers: totalServers * 100, // Conservative estimate of users per server
         commandsToday: 0, // Will be populated when real bot APIs are connected
-        uptime: "0%", // Will be populated when real monitoring is connected
+        uptime: "0%", // Individual bot uptime (not used in overview)
+        averageUptime: `${averageUptime.toFixed(1)}%`,
         responseTime: "0ms", // Will be populated when real monitoring is connected
         apiCalls: 0, // Will be populated when real bot APIs are connected
         errorRate: "0%", // Will be populated when real monitoring is connected

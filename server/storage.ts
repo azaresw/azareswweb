@@ -12,6 +12,7 @@ export interface IStorage {
   createBot(bot: InsertBot): Promise<DiscordBot>;
   updateBot(id: string, bot: Partial<InsertBot>): Promise<DiscordBot | undefined>;
   deleteBot(id: string): Promise<boolean>;
+  updateBotStatus(id: string, status: 'online' | 'offline'): Promise<void>;
 
   // Site Content
   getContent(section: string): Promise<SiteContent | undefined>;
@@ -135,6 +136,12 @@ export class MemStorage implements IStorage {
         value: "937469219363250176",
         updatedAt: new Date(),
       },
+      {
+        id: randomUUID(),
+        key: "monitoring_urls",
+        value: "",
+        updatedAt: new Date(),
+      }
     ];
 
     defaultSettings.forEach(setting => {
@@ -173,6 +180,9 @@ export class MemStorage implements IStorage {
       ...insertBot,
       id,
       createdAt: new Date(),
+      status: 'offline',
+      lastPing: new Date(),
+      uptime: 0,
     };
     this.bots.set(id, bot);
     return bot;
@@ -204,6 +214,34 @@ export class MemStorage implements IStorage {
     };
     this.bots.set(id, updatedBot);
     return true;
+  }
+
+  async updateBotStatus(id: string, status: 'online' | 'offline'): Promise<void> {
+    const bot = this.bots.get(id);
+    if (!bot) return;
+
+    const now = new Date();
+
+    // Calculate uptime
+    let uptime = bot.uptime || 0;
+    if (bot.lastPing) {
+      const timeDiff = now.getTime() - bot.lastPing.getTime();
+      const hoursElapsed = timeDiff / (1000 * 60 * 60);
+
+      if (bot.status === 'online') {
+        uptime = ((uptime * 100) + hoursElapsed) / (100 + hoursElapsed) * 100;
+      } else {
+        uptime = (uptime * 100) / (100 + hoursElapsed) * 100;
+      }
+    }
+
+    const updatedBot: DiscordBot = {
+      ...bot,
+      status,
+      uptime: Math.max(0, Math.min(100, uptime)),
+      lastPing: now,
+    };
+    this.bots.set(id, updatedBot);
   }
 
   async getContent(section: string): Promise<SiteContent | undefined> {

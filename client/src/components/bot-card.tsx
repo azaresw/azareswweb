@@ -13,6 +13,8 @@ interface DiscordBot {
   category: string;
   inviteUrl?: string;
   websiteUrl?: string;
+  monitoringUrl?: string; // Added monitoringUrl
+  uptime?: number; // Added uptime
 }
 
 interface BotCardProps {
@@ -67,11 +69,11 @@ export function BotCard({ bot }: BotCardProps) {
             </div>
           </div>
         </div>
-        
+
         <p className="text-muted-foreground text-sm mb-4 leading-relaxed">
           {bot.description}
         </p>
-        
+
         <div className="flex items-center justify-between text-sm">
           <div className="text-muted-foreground">
             <span data-testid={`bot-server-count-${bot.id}`}>
@@ -90,6 +92,26 @@ export function BotCard({ bot }: BotCardProps) {
           </Button>
         </div>
       </CardContent>
+      {/* Conditionally render bot status if monitoringUrl is present */}
+      {bot.monitoringUrl && (
+        <CardContent className="p-6 pt-0">
+          <div className="flex items-center justify-between text-sm">
+            <div className="flex items-center space-x-2">
+              <Badge
+                variant={bot.status === 'online' ? 'default' : 'secondary'}
+                className={bot.status === 'online' ? 'bg-green-500 hover:bg-green-600' : ''}
+              >
+                {bot.status === 'online' ? '🟢 Online' : '🔴 Offline'}
+              </Badge>
+              {bot.monitoringUrl && bot.uptime !== undefined && (
+                <Badge variant="outline" className="text-xs">
+                  {bot.uptime.toFixed(1)}% uptime
+                </Badge>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      )}
     </Card>
   );
 }

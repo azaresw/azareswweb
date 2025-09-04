@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, boolean, timestamp, real } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -13,14 +13,16 @@ export const discordBots = pgTable("discord_bots", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   description: text("description").notNull(),
-  icon: text("icon").notNull(),
-  status: text("status").notNull().default("online"), // online, offline, beta
-  serverCount: integer("server_count").notNull().default(0),
-  category: text("category").notNull(), // moderation, music, gaming, utility, etc.
+  icon: text("icon"),
+  status: text("status").default("offline"),
+  serverCount: integer("server_count").default(0),
+  category: text("category").notNull(),
   inviteUrl: text("invite_url"),
   websiteUrl: text("website_url"),
+  monitoringUrl: text("monitoring_url"),
+  uptime: real("uptime").default(0),
+  lastPing: timestamp("last_ping"),
   createdAt: timestamp("created_at").defaultNow(),
-  isActive: boolean("is_active").notNull().default(true),
 });
 
 export const siteContent = pgTable("site_content", {

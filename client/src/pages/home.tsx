@@ -65,6 +65,7 @@ interface BotStats {
   errorRate: string;
   activeBots: number;
   totalBots: number;
+  monitoringUrls?: string[]; // Added for monitoring URLs
 }
 
 export default function Home() {
@@ -258,91 +259,93 @@ export default function Home() {
         </section>
 
         {/* Bot Stats Section */}
-        <section id="stats" className="py-20 px-6">
-          <div className="max-w-6xl mx-auto">
-            <h2 className="text-4xl font-bold gradient-text text-center mb-12">Live Bot Statistics</h2>
+        {stats?.monitoringUrls && stats.monitoringUrls.length > 0 && (
+          <section id="stats" className="py-20 px-6">
+            <div className="max-w-6xl mx-auto">
+              <h2 className="text-4xl font-bold gradient-text text-center mb-12">Live Bot Statistics</h2>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <Card className="glassmorphic border-border/50">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-xl font-semibold text-foreground">Server Status</h3>
-                    <div className="flex items-center space-x-2">
-                      <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                      <span className="text-sm text-green-400">ONLINE</span>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground flex items-center">
-                        <Server className="w-4 h-4 mr-2" />
-                        Total Servers
-                      </span>
-                      <span className="text-2xl font-bold gradient-text">{stats?.totalServers.toLocaleString() || "0"}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground flex items-center">
-                        <Users className="w-4 h-4 mr-2" />
-                        Total Users
-                      </span>
-                      <span className="text-2xl font-bold gradient-text">{stats?.totalUsers.toLocaleString() || "0"}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground flex items-center">
-                        <Zap className="w-4 h-4 mr-2" />
-                        Commands Today
-                      </span>
-                      <span className="text-2xl font-bold gradient-text">{stats?.commandsToday.toLocaleString() || "0"}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground flex items-center">
-                        <TrendingUp className="w-4 h-4 mr-2" />
-                        Uptime
-                      </span>
-                      <span className="text-lg font-semibold text-green-400">{stats?.uptime || "0%"}</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="glassmorphic border-border/50">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-xl font-semibold text-foreground">Performance Metrics</h3>
-                    <Button size="sm" variant="ghost">
-                      <ExternalLink className="w-4 h-4" />
-                    </Button>
-                  </div>
-
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Response Time</span>
-                      <span className="text-lg font-semibold text-green-400">{stats?.responseTime || "0ms"}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Memory Usage</span>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <Card className="glassmorphic border-border/50">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-6">
+                      <h3 className="text-xl font-semibold text-foreground">Server Status</h3>
                       <div className="flex items-center space-x-2">
-                        <div className="w-20 h-2 bg-secondary rounded-full overflow-hidden">
-                          <div className="w-3/4 h-full bg-gradient-to-r from-green-500 to-yellow-500 rounded-full"></div>
-                        </div>
-                        <span className="text-sm font-medium text-foreground">72%</span>
+                        <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                        <span className="text-sm text-green-400">ONLINE</span>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">API Calls/min</span>
-                      <span className="text-lg font-semibold text-primary">{stats?.apiCalls.toLocaleString() || "0"}</span>
+
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground flex items-center">
+                          <Server className="w-4 h-4 mr-2" />
+                          Total Servers
+                        </span>
+                        <span className="text-2xl font-bold gradient-text">{stats?.totalServers.toLocaleString() || "0"}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground flex items-center">
+                          <Users className="w-4 h-4 mr-2" />
+                          Total Users
+                        </span>
+                        <span className="text-2xl font-bold gradient-text">{stats?.totalUsers.toLocaleString() || "0"}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground flex items-center">
+                          <Zap className="w-4 h-4 mr-2" />
+                          Commands Today
+                        </span>
+                        <span className="text-2xl font-bold gradient-text">{stats?.commandsToday.toLocaleString() || "0"}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground flex items-center">
+                          <TrendingUp className="w-4 h-4 mr-2" />
+                          Uptime
+                        </span>
+                        <span className="text-lg font-semibold text-green-400">{stats?.uptime || "0%"}</span>
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Error Rate</span>
-                      <span className="text-lg font-semibold text-green-400">{stats?.errorRate || "0%"}</span>
+                  </CardContent>
+                </Card>
+
+                <Card className="glassmorphic border-border/50">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-6">
+                      <h3 className="text-xl font-semibold text-foreground">Performance Metrics</h3>
+                      <Button size="sm" variant="ghost">
+                        <ExternalLink className="w-4 h-4" />
+                      </Button>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
+
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Response Time</span>
+                        <span className="text-lg font-semibold text-green-400">{stats?.responseTime || "0ms"}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Memory Usage</span>
+                        <div className="flex items-center space-x-2">
+                          <div className="w-20 h-2 bg-secondary rounded-full overflow-hidden">
+                            <div className="w-3/4 h-full bg-gradient-to-r from-green-500 to-yellow-500 rounded-full"></div>
+                          </div>
+                          <span className="text-sm font-medium text-foreground">72%</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">API Calls/min</span>
+                        <span className="text-lg font-semibold text-primary">{stats?.apiCalls.toLocaleString() || "0"}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Error Rate</span>
+                        <span className="text-lg font-semibold text-green-400">{stats?.errorRate || "0%"}</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* Contact Section */}
         <section id="contact" className="py-20 px-6">
