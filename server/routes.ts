@@ -15,12 +15,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // If not in storage or data is old (older than 1 hour), fetch from Discord
       const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
       if (!storedUser || storedUser.lastUpdated < oneHourAgo) {
-        // Get Discord user ID and token from settings
-        const userIdSetting = await storage.getSetting('discord_user_id');
-        const tokenSetting = await storage.getSetting('discord_bot_token');
+        // Get Discord user ID and token from environment variables (secure)
+        const userId = process.env.DISCORD_USER_ID;
+        const botToken = process.env.DISCORD_BOT_TOKEN;
         
-        if (userIdSetting?.value && tokenSetting?.value) {
-          const discordUser = await discordService.getUser(userIdSetting.value, tokenSetting.value);
+        if (userId && botToken) {
+          const discordUser = await discordService.getUser(userId, botToken);
           
           if (discordUser) {
             const userData = {
@@ -154,11 +154,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Settings management
+  // Settings management (for non-sensitive settings only)
   app.get("/api/settings", async (req, res) => {
     try {
       const settings = await storage.getAllSettings();
-      res.json(settings);
+      // Filter out sensitive settings that are now managed via environment variables
+      const publicSettings = settings.filter(s => !['discord_bot_token', 'discord_user_id'].includes(s.key));
+      res.json(publicSettings);
     } catch (error) {
       res.status(500).json({ error: 'Failed to fetch settings' });
     }
@@ -168,6 +170,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { key } = req.params;
       const { value } = req.body;
+      
+      // Prevent updating sensitive settings via API
+      if (['discord_bot_token', 'discord_user_id'].includes(key)) {
+        return res.status(403).json({ error: 'This setting is managed via environment variables for security' });
+      }
       
       if (!value || typeof value !== 'string') {
         return res.status(400).json({ error: 'Value is required' });

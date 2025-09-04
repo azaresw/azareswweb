@@ -435,72 +435,36 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
               <div className="space-y-6">
                 <Card className="glassmorphic border-border/50">
                   <CardContent className="p-6">
-                    <h4 className="text-lg font-semibold text-foreground mb-4">Discord Configuration</h4>
+                    <h4 className="text-lg font-semibold text-foreground mb-4">Discord Integration Status</h4>
                     <p className="text-sm text-muted-foreground mb-6">
-                      Configure your Discord bot token and user ID to fetch real data from Discord API.
+                      Discord integration is now managed securely via environment variables.
                     </p>
                     
                     <div className="space-y-4">
-                      <div className="space-y-2">
-                        <label className="text-sm font-medium text-foreground">
-                          Discord Bot Token
-                        </label>
-                        <div className="flex items-center space-x-2">
-                          <Input
-                            data-testid="input-setting-discord_bot_token"
-                            type="password"
-                            value={editingSettings['discord_bot_token'] !== undefined ? editingSettings['discord_bot_token'] : (settings.find(s => s.key === 'discord_bot_token')?.value || '')}
-                            onChange={(e) => setEditingSettings({ ...editingSettings, 'discord_bot_token': e.target.value })}
-                            placeholder="Your Discord Bot Token"
-                            className="bg-input border-border flex-1"
-                          />
-                          <Button
-                            data-testid="button-save-setting-discord_bot_token"
-                            size="sm"
-                            onClick={() => {
-                              const value = editingSettings['discord_bot_token'] !== undefined ? editingSettings['discord_bot_token'] : (settings.find(s => s.key === 'discord_bot_token')?.value || '');
-                              handleSettingsUpdate('discord_bot_token', value);
-                            }}
-                            disabled={updateSettingsMutation.isPending}
-                            className="bg-gradient-to-r from-primary to-accent"
-                          >
-                            <Save className="w-4 h-4" />
-                          </Button>
+                      <div className="flex items-center justify-between p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-8 h-8 bg-green-500/20 rounded-lg flex items-center justify-center">
+                            <Settings className="w-4 h-4 text-green-400" />
+                          </div>
+                          <div>
+                            <div className="font-medium text-green-400">Discord Bot Token</div>
+                            <div className="text-xs text-green-300">Configured via environment variables</div>
+                          </div>
                         </div>
-                        <p className="text-xs text-muted-foreground">
-                          Get your bot token from Discord Developer Portal
-                        </p>
+                        <Badge className="bg-green-500/20 text-green-400 border-green-500/30">SECURE</Badge>
                       </div>
 
-                      <div className="space-y-2">
-                        <label className="text-sm font-medium text-foreground">
-                          Discord User ID
-                        </label>
-                        <div className="flex items-center space-x-2">
-                          <Input
-                            data-testid="input-setting-discord_user_id"
-                            type="text"
-                            value={editingSettings['discord_user_id'] !== undefined ? editingSettings['discord_user_id'] : (settings.find(s => s.key === 'discord_user_id')?.value || '')}
-                            onChange={(e) => setEditingSettings({ ...editingSettings, 'discord_user_id': e.target.value })}
-                            placeholder="Your Discord User ID"
-                            className="bg-input border-border flex-1"
-                          />
-                          <Button
-                            data-testid="button-save-setting-discord_user_id"
-                            size="sm"
-                            onClick={() => {
-                              const value = editingSettings['discord_user_id'] !== undefined ? editingSettings['discord_user_id'] : (settings.find(s => s.key === 'discord_user_id')?.value || '');
-                              handleSettingsUpdate('discord_user_id', value);
-                            }}
-                            disabled={updateSettingsMutation.isPending}
-                            className="bg-gradient-to-r from-primary to-accent"
-                          >
-                            <Save className="w-4 h-4" />
-                          </Button>
+                      <div className="flex items-center justify-between p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-8 h-8 bg-green-500/20 rounded-lg flex items-center justify-center">
+                            <Settings className="w-4 h-4 text-green-400" />
+                          </div>
+                          <div>
+                            <div className="font-medium text-green-400">Discord User ID</div>
+                            <div className="text-xs text-green-300">Configured via environment variables</div>
+                          </div>
                         </div>
-                        <p className="text-xs text-muted-foreground">
-                          Your Discord user ID (enable Developer Mode in Discord to copy ID)
-                        </p>
+                        <Badge className="bg-green-500/20 text-green-400 border-green-500/30">SECURE</Badge>
                       </div>
                     </div>
                   </CardContent>
@@ -508,23 +472,23 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
                 
                 <Card className="glassmorphic border-border/50">
                   <CardContent className="p-6">
-                    <h4 className="text-lg font-semibold text-foreground mb-4">How to Setup</h4>
+                    <h4 className="text-lg font-semibold text-foreground mb-4">Security Information</h4>
                     <div className="space-y-3 text-sm text-muted-foreground">
                       <div className="flex items-start space-x-2">
-                        <span className="text-primary font-semibold">1.</span>
-                        <span>Go to Discord Developer Portal and create a bot application</span>
+                        <span className="text-primary font-semibold">✓</span>
+                        <span>Discord credentials are stored as encrypted environment variables</span>
                       </div>
                       <div className="flex items-start space-x-2">
-                        <span className="text-primary font-semibold">2.</span>
-                        <span>Copy the bot token and paste it above</span>
+                        <span className="text-primary font-semibold">✓</span>
+                        <span>Tokens are not visible in your code or database</span>
                       </div>
                       <div className="flex items-start space-x-2">
-                        <span className="text-primary font-semibold">3.</span>
-                        <span>Enable Developer Mode in Discord, right-click your profile, and copy your User ID</span>
+                        <span className="text-primary font-semibold">✓</span>
+                        <span>Environment variables are managed securely by Replit</span>
                       </div>
                       <div className="flex items-start space-x-2">
-                        <span className="text-primary font-semibold">4.</span>
-                        <span>Save both settings to enable real Discord integration</span>
+                        <span className="text-primary font-semibold">✓</span>
+                        <span>No need to manage sensitive data through the admin panel</span>
                       </div>
                     </div>
                   </CardContent>
