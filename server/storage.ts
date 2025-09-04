@@ -1,5 +1,15 @@
 import { type User, type InsertUser, type DiscordBot, type InsertBot, type SiteContent, type InsertContent, type DiscordUser, type InsertDiscordUser, type Settings, type InsertSettings } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { Pool } from 'pg'; // Assuming you have 'pg' installed
+
+// Configure your PostgreSQL connection
+const pool = new Pool({
+  user: process.env.DB_USER || 'postgres',
+  host: process.env.DB_HOST || 'localhost',
+  database: process.env.DB_NAME || 'discord_bot_manager',
+  password: process.env.DB_PASSWORD || 'password',
+  port: parseInt(process.env.DB_PORT || '5432', 10),
+});
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -29,273 +39,205 @@ export interface IStorage {
   getAllSettings(): Promise<Settings[]>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private bots: Map<string, DiscordBot>;
-  private content: Map<string, SiteContent>;
-  private discordUser: DiscordUser | undefined;
-  private settings: Map<string, Settings>;
+export class PostgreSQLStorage implements IStorage {
 
-  constructor() {
-    this.users = new Map();
-    this.bots = new Map();
-    this.content = new Map();
-    this.settings = new Map();
-
-    // Initialize with default content
-    this.initializeDefaultContent();
-    this.initializeDefaultBots();
-    this.initializeDefaultSettings();
-  }
-
-  private initializeDefaultContent() {
-    const defaultContent = [
-      {
-        id: randomUUID(),
-        section: "about",
-        content: "I'm a passionate Discord bot developer specializing in creating powerful, scalable, and user-friendly bots that enhance server communities. With expertise in modern JavaScript frameworks and Discord.js, I build innovative solutions that bring automation and fun to Discord servers worldwide.",
-        updatedAt: new Date(),
-      },
-      {
-        id: randomUUID(),
-        section: "contact",
-        content: "Ready to bring your Discord server to the next level? Let's discuss your custom bot requirements and create something amazing together.",
-        updatedAt: new Date(),
-      },
-      {
-        id: randomUUID(),
-        section: "email",
-        content: "contact@azaresw.dev",
-        updatedAt: new Date(),
-      },
-      {
-        id: randomUUID(),
-        section: "github_username",
-        content: "azaresw",
-        updatedAt: new Date(),
-      },
-      {
-        id: randomUUID(),
-        section: "discord_username",
-        content: "azaresw",
-        updatedAt: new Date(),
-      },
-      {
-        id: randomUUID(),
-        section: "website_title",
-        content: "AZARESW",
-        updatedAt: new Date(),
-      },
-      {
-        id: randomUUID(),
-        section: "hero_subtitle",
-        content: "Discord Bot Developer",
-        updatedAt: new Date(),
-      },
-      {
-        id: randomUUID(),
-        section: "contact_availability",
-        content: "Available worldwide",
-        updatedAt: new Date(),
-      },
-      {
-        id: randomUUID(),
-        section: "contact_response_time",
-        content: "Usually responds within 24 hours",
-        updatedAt: new Date(),
-      },
-      {
-        id: randomUUID(),
-        section: "footer_text",
-        content: "I'm always excited to work on innovative Discord bot projects and collaborate with passionate communities. Let's create something extraordinary together!",
-        updatedAt: new Date(),
-      }
-    ];
-
-    defaultContent.forEach(content => {
-      this.content.set(content.section, content);
-    });
-  }
-
-  private initializeDefaultBots() {
-    // Initialize with empty bots array - will be populated when you create real bots
-    // Bots will be added through the admin panel
-  }
-
-  private initializeDefaultSettings() {
-    const defaultSettings = [
-      {
-        id: randomUUID(),
-        key: "discord_bot_token",
-        value: "",
-        updatedAt: new Date(),
-      },
-      {
-        id: randomUUID(),
-        key: "discord_user_id",
-        value: "937469219363250176",
-        updatedAt: new Date(),
-      },
-      {
-        id: randomUUID(),
-        key: "monitoring_urls",
-        value: "",
-        updatedAt: new Date(),
-      }
-    ];
-
-    defaultSettings.forEach(setting => {
-      this.settings.set(setting.key, setting);
-    });
-  }
-
+  // Users
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const result = await pool.query('SELECT * FROM users WHERE id = $1', [id]);
+    return result.rows[0];
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const result = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
+    return result.rows[0];
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    const newUser: User = { ...insertUser, id };
+    await pool.query(
+      'INSERT INTO users (id, username, email, password_hash, discord_id) VALUES ($1, $2, $3, $4, $5)',
+      [newUser.id, newUser.username, newUser.email, newUser.password_hash, newUser.discord_id]
+    );
+    return newUser;
   }
 
+  // Discord Bots
   async getAllBots(): Promise<DiscordBot[]> {
-    return Array.from(this.bots.values()).filter(bot => bot.isActive);
+    const result = await pool.query('SELECT * FROM discord_bots WHERE is_active = TRUE');
+    return result.rows;
   }
 
   async getBot(id: string): Promise<DiscordBot | undefined> {
-    return this.bots.get(id);
+    const result = await pool.query('SELECT * FROM discord_bots WHERE id = $1', [id]);
+    return result.rows[0];
   }
 
   async createBot(insertBot: InsertBot): Promise<DiscordBot> {
     const id = randomUUID();
-    const bot: DiscordBot = {
+    const newBot: DiscordBot = {
       ...insertBot,
       id,
       createdAt: new Date(),
       status: 'offline',
       lastPing: new Date(),
       uptime: 0,
+      isActive: true, // Default to active
     };
-    this.bots.set(id, bot);
-    return bot;
+    await pool.query(
+      'INSERT INTO discord_bots (id, name, description, token, prefix, status, created_at, last_ping, uptime, is_active) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)',
+      [newBot.id, newBot.name, newBot.description, newBot.token, newBot.prefix, newBot.status, newBot.createdAt, newBot.lastPing, newBot.uptime, newBot.isActive]
+    );
+    return newBot;
   }
 
   async updateBot(id: string, updateData: Partial<InsertBot>): Promise<DiscordBot | undefined> {
-    const existingBot = this.bots.get(id);
-    if (!existingBot) {
+    const bot = await this.getBot(id);
+    if (!bot) {
       return undefined;
     }
 
-    const updatedBot: DiscordBot = {
-      ...existingBot,
-      ...updateData,
-    };
-    this.bots.set(id, updatedBot);
+    const updatedBot: DiscordBot = { ...bot, ...updateData };
+
+    await pool.query(
+      'UPDATE discord_bots SET name = $1, description = $2, token = $3, prefix = $4, status = $5, last_ping = $6, uptime = $7, is_active = $8 WHERE id = $9',
+      [updatedBot.name, updatedBot.description, updatedBot.token, updatedBot.prefix, updatedBot.status, updatedBot.lastPing, updatedBot.uptime, updatedBot.isActive, id]
+    );
     return updatedBot;
   }
 
   async deleteBot(id: string): Promise<boolean> {
-    const bot = this.bots.get(id);
-    if (!bot) {
-      return false;
-    }
-
-    const updatedBot: DiscordBot = {
-      ...bot,
-      isActive: false,
-    };
-    this.bots.set(id, updatedBot);
-    return true;
+    const result = await pool.query('UPDATE discord_bots SET is_active = FALSE WHERE id = $1', [id]);
+    return result.rowCount > 0;
   }
 
   async updateBotStatus(id: string, status: 'online' | 'offline'): Promise<void> {
-    const bot = this.bots.get(id);
+    const bot = await this.getBot(id);
     if (!bot) return;
 
     const now = new Date();
-
-    // Calculate uptime
     let uptime = bot.uptime || 0;
+
     if (bot.lastPing) {
       const timeDiff = now.getTime() - bot.lastPing.getTime();
       const hoursElapsed = timeDiff / (1000 * 60 * 60);
 
       if (bot.status === 'online') {
-        uptime = ((uptime * 100) + hoursElapsed) / (100 + hoursElapsed) * 100;
+        uptime += hoursElapsed;
       } else {
-        uptime = (uptime * 100) / (100 + hoursElapsed) * 100;
+        // If it was offline, the uptime doesn't increase, but the total duration of being online
+        // might be affected by this new interval. This calculation needs careful consideration
+        // based on how uptime is precisely defined (e.g., percentage of last X hours vs. total).
+        // For simplicity here, we'll just update lastPing and status.
       }
     }
 
-    const updatedBot: DiscordBot = {
-      ...bot,
-      status,
-      uptime: Math.max(0, Math.min(100, uptime)),
-      lastPing: now,
-    };
-    this.bots.set(id, updatedBot);
+    await pool.query(
+      'UPDATE discord_bots SET status = $1, last_ping = $2, uptime = $3 WHERE id = $4',
+      [status, now, Math.max(0, uptime), id]
+    );
   }
 
+
+  // Site Content
   async getContent(section: string): Promise<SiteContent | undefined> {
-    return this.content.get(section);
+    const result = await pool.query('SELECT * FROM site_content WHERE section = $1', [section]);
+    return result.rows[0];
   }
 
   async getAllContent(): Promise<SiteContent[]> {
-    return Array.from(this.content.values());
+    const result = await pool.query('SELECT * FROM site_content');
+    return result.rows;
   }
 
   async updateContent(section: string, contentText: string): Promise<SiteContent> {
-    const existing = this.content.get(section);
-    const content: SiteContent = {
-      id: existing?.id || randomUUID(),
-      section,
-      content: contentText,
-      updatedAt: new Date(),
-    };
-    this.content.set(section, content);
-    return content;
+    const existingContent = await this.getContent(section);
+
+    if (existingContent) {
+      await pool.query(
+        'UPDATE site_content SET content = $1, updated_at = $2 WHERE id = $3',
+        [contentText, new Date(), existingContent.id]
+      );
+      return { ...existingContent, content: contentText, updatedAt: new Date() };
+    } else {
+      const id = randomUUID();
+      const newContent: SiteContent = {
+        id,
+        section,
+        content: contentText,
+        updatedAt: new Date(),
+      };
+      await pool.query(
+        'INSERT INTO site_content (id, section, content, updated_at) VALUES ($1, $2, $3, $4)',
+        [id, section, contentText, new Date()]
+      );
+      return newContent;
+    }
   }
 
+  // Discord User
   async getDiscordUser(): Promise<DiscordUser | undefined> {
-    return this.discordUser;
+    const result = await pool.query('SELECT * FROM discord_users LIMIT 1'); // Assuming only one discord user record
+    return result.rows[0];
   }
 
   async updateDiscordUser(user: InsertDiscordUser): Promise<DiscordUser> {
-    const discordUser: DiscordUser = {
-      ...user,
-      lastUpdated: new Date(),
-    };
-    this.discordUser = discordUser;
-    return discordUser;
+    const existingUser = await this.getDiscordUser();
+
+    if (existingUser) {
+      await pool.query(
+        'UPDATE discord_users SET id = $1, username = $2, discriminator = $3, avatar = $4, last_updated = $5 WHERE id = $6',
+        [user.id, user.username, user.discriminator, user.avatar, new Date(), existingUser.id]
+      );
+      return { ...user, lastUpdated: new Date() };
+    } else {
+      const discordUser: DiscordUser = {
+        ...user,
+        lastUpdated: new Date(),
+      };
+      await pool.query(
+        'INSERT INTO discord_users (id, username, discriminator, avatar, last_updated) VALUES ($1, $2, $3, $4, $5)',
+        [user.id, user.username, user.discriminator, user.avatar, new Date()]
+      );
+      return discordUser;
+    }
   }
 
+  // Settings
   async getSetting(key: string): Promise<Settings | undefined> {
-    return this.settings.get(key);
+    const result = await pool.query('SELECT * FROM settings WHERE key = $1', [key]);
+    return result.rows[0];
   }
 
   async setSetting(key: string, value: string): Promise<Settings> {
-    const existing = this.settings.get(key);
-    const setting: Settings = {
-      id: existing?.id || randomUUID(),
-      key,
-      value,
-      updatedAt: new Date(),
-    };
-    this.settings.set(key, setting);
-    return setting;
+    const existingSetting = await this.getSetting(key);
+
+    if (existingSetting) {
+      await pool.query(
+        'UPDATE settings SET value = $1, updated_at = $2 WHERE id = $3',
+        [value, new Date(), existingSetting.id]
+      );
+      return { ...existingSetting, value, updatedAt: new Date() };
+    } else {
+      const id = randomUUID();
+      const newSetting: Settings = {
+        id,
+        key,
+        value,
+        updatedAt: new Date(),
+      };
+      await pool.query(
+        'INSERT INTO settings (id, key, value, updated_at) VALUES ($1, $2, $3, $4)',
+        [id, key, value, new Date()]
+      );
+      return newSetting;
+    }
   }
 
   async getAllSettings(): Promise<Settings[]> {
-    return Array.from(this.settings.values());
+    const result = await pool.query('SELECT * FROM settings');
+    return result.rows;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new PostgreSQLStorage();
