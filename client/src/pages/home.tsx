@@ -222,7 +222,7 @@ export default function Home() {
                 {/* Stats */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 pt-8 border-t border-border">
                   <div className="text-center">
-                    <div className="text-3xl font-bold gradient-text">{stats?.totalBots || 15}+</div>
+                    <div className="text-3xl font-bold gradient-text">{stats?.totalBots || 0}</div>
                     <div className="text-sm text-muted-foreground">Bots Created</div>
                   </div>
                   <div className="text-center">
@@ -234,8 +234,8 @@ export default function Home() {
                     <div className="text-sm text-muted-foreground">Users Served</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-3xl font-bold gradient-text">∞</div>
-                    <div className="text-sm text-muted-foreground">Coffee Cups</div>
+                    <div className="text-3xl font-bold gradient-text">🎋</div>
+                    <div className="text-sm text-muted-foreground">Bamboo Munched</div>
                   </div>
                 </div>
               </CardContent>
