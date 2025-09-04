@@ -337,10 +337,121 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
               </div>
 
               <div className="space-y-4">
+                {/* Render create new bot form when isCreatingBot is true */}
+                {isCreatingBot && editingBot && (
+                  <Card key="new-bot" className="glassmorphic border-border/50">
+                    <CardContent className="p-6">
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between mb-4">
+                          <h4 className="text-lg font-semibold text-foreground">Create New Bot</h4>
+                        </div>
+                        <Input
+                          data-testid="input-edit-bot-name-new"
+                          value={editingBot.name}
+                          onChange={(e) => setEditingBot({ ...editingBot, name: e.target.value })}
+                          placeholder="Bot Name"
+                          className="bg-input border-border"
+                        />
+                        <Textarea
+                          data-testid="textarea-edit-bot-description-new"
+                          value={editingBot.description}
+                          onChange={(e) => setEditingBot({ ...editingBot, description: e.target.value })}
+                          placeholder="Bot Description"
+                          className="bg-input border-border"
+                        />
+                        <div className="grid grid-cols-2 gap-4">
+                          <Input
+                            data-testid="input-edit-bot-servers-new"
+                            type="number"
+                            value={editingBot.serverCount}
+                            onChange={(e) => setEditingBot({ ...editingBot, serverCount: parseInt(e.target.value) || 0 })}
+                            placeholder="Server Count"
+                            className="bg-input border-border"
+                          />
+                          <select
+                            data-testid="select-edit-bot-status-new"
+                            value={editingBot.status}
+                            onChange={(e) => setEditingBot({ ...editingBot, status: e.target.value })}
+                            className="px-4 py-2 bg-input border border-border rounded-lg text-foreground"
+                          >
+                            <option value="online">Online</option>
+                            <option value="offline">Offline</option>
+                            <option value="beta">Beta</option>
+                          </select>
+                        </div>
+                        <Input
+                          data-testid="input-edit-bot-monitoring-new"
+                          value={editingBot.monitoringUrl || ''}
+                          onChange={(e) => setEditingBot({ ...editingBot, monitoringUrl: e.target.value })}
+                          placeholder="Monitoring URL (optional) - URL to ping for uptime"
+                          className="bg-input border-border"
+                        />
+                        <Input
+                          data-testid="input-edit-bot-invite-new"
+                          value={editingBot.inviteUrl || ''}
+                          onChange={(e) => setEditingBot({ ...editingBot, inviteUrl: e.target.value })}
+                          placeholder="Invite URL (optional)"
+                          className="bg-input border-border"
+                        />
+                        <Input
+                          data-testid="input-edit-bot-website-new"
+                          value={editingBot.websiteUrl || ''}
+                          onChange={(e) => setEditingBot({ ...editingBot, websiteUrl: e.target.value })}
+                          placeholder="Website URL (optional)"
+                          className="bg-input border-border"
+                        />
+                        <Input
+                          data-testid="input-edit-bot-icon-new"
+                          value={editingBot.icon || ''}
+                          onChange={(e) => setEditingBot({ ...editingBot, icon: e.target.value })}
+                          placeholder="Icon class (e.g., fas fa-robot)"
+                          className="bg-input border-border"
+                        />
+                        <select
+                          data-testid="select-edit-bot-category-new"
+                          value={editingBot.category}
+                          onChange={(e) => setEditingBot({ ...editingBot, category: e.target.value })}
+                          className="px-4 py-2 bg-input border border-border rounded-lg text-foreground"
+                        >
+                          <option value="utility">Utility</option>
+                          <option value="moderation">Moderation</option>
+                          <option value="music">Music</option>
+                          <option value="gaming">Gaming</option>
+                          <option value="ai">AI</option>
+                        </select>
+                        <div className="flex space-x-2">
+                          <Button
+                            data-testid="button-save-bot-new"
+                            onClick={() => {
+                              const { id, ...botData } = editingBot;
+                              handleBotCreate(botData);
+                            }}
+                            disabled={createBotMutation.isPending}
+                            className="bg-gradient-to-r from-primary to-accent"
+                          >
+                            <Save className="w-4 h-4 mr-2" />
+                            Create Bot
+                          </Button>
+                          <Button
+                            data-testid="button-cancel-edit-new"
+                            variant="outline"
+                            onClick={() => {
+                              setEditingBot(null);
+                              setIsCreatingBot(false);
+                            }}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
                 {bots.map((bot) => (
                   <Card key={bot.id} className="glassmorphic border-border/50">
                     <CardContent className="p-6">
-                      {editingBot?.id === bot.id ? (
+                      {editingBot?.id === bot.id && !isCreatingBot ? (
                         <div className="space-y-4">
                           <Input
                             data-testid={`input-edit-bot-name-${bot.id}`}
