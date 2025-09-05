@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AZARESW - Discord Bot Developer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    borderRadius: {
+                        lg: "var(--radius)",
+                        md: "calc(var(--radius) - 2px)",
+                        sm: "calc(var(--radius) - 4px)",
+                    },
+                    colors: {
+                        background: "var(--background)",
+                        foreground: "var(--foreground)",
+                        card: {
+                            DEFAULT: "var(--card)",
+                            foreground: "var(--card-foreground)",
+                        },
+                        popover: {
+                            DEFAULT: "var(--popover)",
+                            foreground: "var(--popover-foreground)",
+                        },
+                        primary: {
+                            DEFAULT: "var(--primary)",
+                            foreground: "var(--primary-foreground)",
+                        },
+                        secondary: {
+                            DEFAULT: "var(--secondary)",
+                            foreground: "var(--secondary-foreground)",
+                        },
+                        muted: {
+                            DEFAULT: "var(--muted)",
+                            foreground: "var(--muted-foreground)",
+                        },
+                        accent: {
+                            DEFAULT: "var(--accent)",
+                            foreground: "var(--accent-foreground)",
+                        },
+                        destructive: {
+                            DEFAULT: "var(--destructive)",
+                            foreground: "var(--destructive-foreground)",
+                        },
+                        border: "var(--border)",
+                        input: "var(--input)",
+                        ring: "var(--ring)",
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "system-ui", "sans-serif"],
+                        mono: ["JetBrains Mono", "monospace"],
+                    },
+                    animation: {
+                        'gradient': 'gradient 6s ease infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        gradient: {
+                            '0%, 100%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'left center'
+                            },
+                            '50%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'right center'
+                            }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --background: hsl(240 19% 6%);
+            --foreground: hsl(240 10% 97%);
+            --card: hsl(240 19% 8%);
+            --card-foreground: hsl(240 10% 97%);
+            --popover: hsl(240 19% 8%);
+            --popover-foreground: hsl(240 10% 97%);
+            --primary: hsl(262 83% 58%);
+            --primary-foreground: hsl(210 20% 98%);
+            --secondary: hsl(215 28% 17%);
+            --secondary-foreground: hsl(210 20% 98%);
+            --muted: hsl(215 28% 15%);
+            --muted-foreground: hsl(215 20% 65%);
+            --accent: hsl(216 87% 53%);
+            --accent-foreground: hsl(210 20% 98%);
+            --destructive: hsl(0 84% 60%);
+            --destructive-foreground: hsl(210 20% 98%);
+            --border: hsl(215 28% 17%);
+            --input: hsl(215 28% 17%);
+            --ring: hsl(262 83% 58%);
+            --radius: 12px;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0F0F23 0%, #1A1A2E 50%, #16213E 100%);
+            min-height: 100vh;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #8B5CF6 0%, #3B82F6 50%, #06B6D4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glassmorphic {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .admin-overlay {
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+        }
+
+        .sidebar-glassmorphic {
+            background: rgba(15, 15, 35, 0.7);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(139, 92, 246, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground font-sans">
+    <!-- @COMPONENT: Sidebar -->
+    <div class="fixed inset-y-0 left-0 z-50 w-64 sidebar-glassmorphic transform transition-transform duration-300 ease-in-out">
+        <div class="flex flex-col h-full">
+            <!-- Logo -->
+            <div class="flex items-center space-x-3 p-6 border-b border-border">
+                <!-- Discord API avatar placeholder - fetched from Discord ID: 937469219363250176 -->
+                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&h=120" 
+                     alt="Azaresw Avatar" class="w-10 h-10 rounded-full ring-2 ring-primary" data-mock="true" data-bind="user.avatar">
+                <div>
+                    <h2 class="text-lg font-bold text-foreground" data-bind="user.name">Azaresw</h2>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs text-muted-foreground">Dev Mode: </span>
+                        <span class="text-xs text-destructive">Off</span>
+                        <span class="text-xs">🏴‍☠️ Off</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 px-4 py-6 space-y-2">
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 text-primary bg-primary/10 rounded-lg border border-primary/20">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+                <a href="#about" class="flex items-center space-x-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors">
+                    <i class="fas fa-user"></i>
+                    <span class="font-medium">About Me</span>
+                </a>
+                <a href="#projects" class="flex items-center space-x-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors">
+                    <i class="fas fa-robot"></i>
+                    <span class="font-medium">Discord Bots</span>
+                </a>
+                <a href="#stats" class="flex items-center space-x-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors">
+                    <i class="fas fa-chart-bar"></i>
+                    <span class="font-medium">Bot Stats</span>
+                </a>
+                <a href="#contact" class="flex items-center space-x-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors">
+                    <i class="fas fa-envelope"></i>
+                    <span class="font-medium">Contact</span>
+                </a>
+
+                <div class="pt-4 border-t border-border">
+                    <h3 class="px-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">External</h3>
+                    <a href="#" class="flex items-center space-x-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors mt-2">
+                        <i class="fab fa-github"></i>
+                        <span class="font-medium">GitHub</span>
+                        <i class="fas fa-external-link-alt text-xs"></i>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Join Discord Button -->
+            <div class="p-4 border-t border-border">
+                <a href="#" class="flex items-center justify-center space-x-2 w-full px-4 py-3 bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-lg font-medium hover:shadow-lg hover:shadow-primary/25 transition-all duration-200">
+                    <i class="fab fa-discord"></i>
+                    <span>Join Discord</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: Sidebar -->
+
+    <!-- @COMPONENT: MainContent -->
+    <div class="pl-64">
+        <!-- Hero Section -->
+        <section class="min-h-screen flex flex-col items-center justify-center px-6 relative overflow-hidden">
+            <!-- Background Animation Elements -->
+            <div class="absolute inset-0 overflow-hidden">
+                <div class="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-primary/20 to-accent/20 rounded-full blur-3xl animate-float"></div>
+                <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-accent/20 to-primary/20 rounded-full blur-3xl animate-float" style="animation-delay: 3s;"></div>
+            </div>
+
+            <div class="relative z-10 text-center">
+                <!-- Large Title -->
+                <h1 class="text-8xl lg:text-9xl font-black mb-8 gradient-text animate-pulse-slow">
+                    AZARESW
+                </h1>
+
+                <!-- Profile Card -->
+                <div class="glassmorphic rounded-2xl p-8 mb-8 max-w-md mx-auto">
+                    <div class="flex items-center justify-between mb-6 text-sm text-muted-foreground">
+                        <div class="flex items-center space-x-4">
+                            <span class="flex items-center space-x-1">
+                                <i class="fas fa-eye"></i>
+                                <span data-bind="user.presence.viewers">1247</span>
+                            </span>
+                            <span class="flex items-center space-x-1">
+                                <i class="fas fa-heart"></i>
+                                <span>0</span>
+                            </span>
+                            <span class="flex items-center space-x-1">
+                                <i class="fas fa-share"></i>
+                                <span>0</span>
+                            </span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-code"></i>
+                            <i class="fas fa-robot"></i>
+                            <i class="fab fa-discord"></i>
+                        </div>
+                    </div>
+
+                    <!-- Avatar -->
+                    <!-- Professional developer avatar with coding setup background -->
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=200&h=200" 
+                         alt="Azaresw Avatar" class="w-24 h-24 rounded-full mx-auto mb-4 ring-4 ring-primary/30 shadow-xl shadow-primary/25" data-bind="user.avatar" data-mock="true">
+
+                    <h2 class="text-2xl font-bold gradient-text mb-2" data-bind="user.username">Azaresw.js</h2>
+                    <p class="text-muted-foreground text-sm">Discord Bot Developer</p>
+
+                    <!-- Social Links -->
+                    <div class="flex justify-center space-x-4 mt-6">
+                        <a href="#" class="w-10 h-10 bg-primary/20 hover:bg-primary/30 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fab fa-discord text-primary"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-secondary/20 hover:bg-secondary/30 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fab fa-github text-accent"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-accent/20 hover:bg-accent/30 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fas fa-envelope text-accent"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-primary/20 hover:bg-primary/30 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fas fa-globe text-primary"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button class="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-lg font-medium hover:shadow-lg hover:shadow-primary/25 transition-all duration-200">
+                        <i class="fas fa-eye"></i>
+                        <span>View Bots</span>
+                    </button>
+                    <button class="flex items-center space-x-2 px-6 py-3 bg-secondary/20 hover:bg-secondary/30 border border-border text-foreground rounded-lg font-medium transition-all duration-200">
+                        <i class="fas fa-envelope"></i>
+                        <span>Contact Me</span>
+                    </button>
+                    <button class="flex items-center space-x-2 px-6 py-3 bg-accent/20 hover:bg-accent/30 border border-accent/30 text-accent-foreground rounded-lg font-medium transition-all duration-200">
+                        <i class="fas fa-download"></i>
+                        <span>Resume</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bot Radio Widget -->
+            <div class="absolute bottom-8 right-8 glassmorphic rounded-xl p-4 max-w-sm">
+                <div class="flex items-center space-x-3 mb-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-robot text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-medium text-foreground">BOT STATUS</h3>
+                        <p class="text-xs text-muted-foreground">Live • Online & Running</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-green-400">LIVE</span>
+                    <div class="flex items-center space-x-2">
+                        <button class="w-6 h-6 bg-primary/20 hover:bg-primary/30 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fas fa-play text-xs text-primary"></i>
+                        </button>
+                        <button class="w-6 h-6 bg-secondary/20 hover:bg-secondary/30 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fas fa-external-link-alt text-xs text-accent"></i>
+                        </button>
+                    </div>
+                </div>
+                <button class="w-full mt-3 py-2 bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-lg text-xs font-medium hover:shadow-lg hover:shadow-primary/25 transition-all duration-200">
+                    <i class="fas fa-cogs mr-1"></i>
+                    Open Bot Dashboard
+                </button>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-20 px-6">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-4xl font-bold gradient-text text-center mb-12">About Me</h2>
+                <div class="glassmorphic rounded-2xl p-8">
+                    <p class="text-lg text-muted-foreground mb-6 leading-relaxed">
+                        I'm a passionate Discord bot developer specializing in creating powerful, scalable, and user-friendly bots that enhance server communities. With expertise in modern JavaScript frameworks and Discord.js, I build innovative solutions that bring automation and fun to Discord servers worldwide.
+                    </p>
+                    <p class="text-lg text-muted-foreground mb-8 leading-relaxed">
+                        When I'm not coding bots, you'll find me exploring new APIs, contributing to open-source projects, or helping fellow developers in Discord communities. I believe in creating tools that make digital communities more engaging and efficient.
+                    </p>
+
+                    <!-- Tech Stack -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="text-center">
+                            <h3 class="text-sm font-semibold text-foreground mb-4">Bot Development</h3>
+                            <div class="space-y-2 text-sm text-muted-foreground">
+                                <div>Discord.js</div>
+                                <div>Node.js</div>
+                                <div>JavaScript</div>
+                                <div>TypeScript</div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <h3 class="text-sm font-semibold text-foreground mb-4">Databases</h3>
+                            <div class="space-y-2 text-sm text-muted-foreground">
+                                <div>MongoDB</div>
+                                <div>PostgreSQL</div>
+                                <div>Redis</div>
+                                <div>SQLite</div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <h3 class="text-sm font-semibold text-foreground mb-4">APIs & Services</h3>
+                            <div class="space-y-2 text-sm text-muted-foreground">
+                                <div>Discord API</div>
+                                <div>REST APIs</div>
+                                <div>WebSockets</div>
+                                <div>OAuth2</div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <h3 class="text-sm font-semibold text-foreground mb-4">Tools</h3>
+                            <div class="space-y-2 text-sm text-muted-foreground">
+                                <div>Docker</div>
+                                <div>PM2</div>
+                                <div>Git</div>
+                                <div>VS Code</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mt-12 pt-8 border-t border-border">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold gradient-text">15+</div>
+                            <div class="text-sm text-muted-foreground">Bots Created</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold gradient-text">3+</div>
+                            <div class="text-sm text-muted-foreground">Years Experience</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold gradient-text">50K+</div>
+                            <div class="text-sm text-muted-foreground">Servers Served</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold gradient-text">∞</div>
+                            <div class="text-sm text-muted-foreground">Coffee Cups</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Discord Bots Section -->
+        <section id="projects" class="py-20 px-6">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-4xl font-bold gradient-text text-center mb-4">My Discord Bots</h2>
+                <p class="text-center text-muted-foreground mb-12">A collection of my Discord bots, each designed to enhance server communities.</p>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <!-- @MAP: actualBots.map(bot => ( -->
+                    <!-- Bot 1 -->
+                    <div class="glassmorphic rounded-xl p-6 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 group">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-shield-alt text-white text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-foreground" data-bind="bot.name">ModGuard Pro</h3>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    <span class="text-sm text-green-400">Online</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-muted-foreground text-sm mb-4" data-bind="bot.description" data-mock="true">
+                            Advanced moderation bot with AI-powered content filtering, automatic warnings, and comprehensive logging system.
+                        </p>
+                        <div class="flex items-center justify-between text-sm">
+                            <div class="text-muted-foreground">
+                                <span data-bind="bot.servers" data-mock="true">847</span> servers
+                            </div>
+                            <button class="text-primary hover:text-accent transition-colors group-hover:translate-x-1 transform duration-200">
+                                <span>Invite Bot</span>
+                                <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bot 2 -->
+                    <div class="glassmorphic rounded-xl p-6 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 group">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-music text-white text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-foreground" data-bind="bot.name">TuneSync</h3>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    <span class="text-sm text-green-400">Online</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-muted-foreground text-sm mb-4" data-bind="bot.description" data-mock="true">
+                            High-quality music bot supporting multiple platforms with queue management, playlists, and audio effects.
+                        </p>
+                        <div class="flex items-center justify-between text-sm">
+                            <div class="text-muted-foreground">
+                                <span data-bind="bot.servers" data-mock="true">1,234</span> servers
+                            </div>
+                            <button class="text-primary hover:text-accent transition-colors group-hover:translate-x-1 transform duration-200">
+                                <span>Invite Bot</span>
+                                <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bot 3 -->
+                    <div class="glassmorphic rounded-xl p-6 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 group">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-gamepad text-white text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-foreground" data-bind="bot.name">GameHub</h3>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    <span class="text-sm text-green-400">Online</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-muted-foreground text-sm mb-4" data-bind="bot.description" data-mock="true">
+                            Gaming community bot with tournaments, leaderboards, game stats tracking, and LFG (Looking for Group) features.
+                        </p>
+                        <div class="flex items-center justify-between text-sm">
+                            <div class="text-muted-foreground">
+                                <span data-bind="bot.servers" data-mock="true">623</span> servers
+                            </div>
+                            <button class="text-primary hover:text-accent transition-colors group-hover:translate-x-1 transform duration-200">
+                                <span>Invite Bot</span>
+                                <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bot 4 -->
+                    <div class="glassmorphic rounded-xl p-6 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 group">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-dollar-sign text-white text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-foreground" data-bind="bot.name">CryptoTracker</h3>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    <span class="text-sm text-green-400">Online</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-muted-foreground text-sm mb-4" data-bind="bot.description" data-mock="true">
+                            Real-time cryptocurrency price tracking with portfolio management, alerts, and market analysis features.
+                        </p>
+                        <div class="flex items-center justify-between text-sm">
+                            <div class="text-muted-foreground">
+                                <span data-bind="bot.servers" data-mock="true">412</span> servers
+                            </div>
+                            <button class="text-primary hover:text-accent transition-colors group-hover:translate-x-1 transform duration-200">
+                                <span>Invite Bot</span>
+                                <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bot 5 -->
+                    <div class="glassmorphic rounded-xl p-6 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 group">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-calendar-alt text-white text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-foreground" data-bind="bot.name">EventPro</h3>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    <span class="text-sm text-green-400">Online</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-muted-foreground text-sm mb-4" data-bind="bot.description" data-mock="true">
+                            Event management bot with scheduling, reminders, RSVP tracking, and automated announcements.
+                        </p>
+                        <div class="flex items-center justify-between text-sm">
+                            <div class="text-muted-foreground">
+                                <span data-bind="bot.servers" data-mock="true">956</span> servers
+                            </div>
+                            <button class="text-primary hover:text-accent transition-colors group-hover:translate-x-1 transform duration-200">
+                                <span>Invite Bot</span>
+                                <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bot 6 -->
+                    <div class="glassmorphic rounded-xl p-6 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 group">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-teal-500 to-green-600 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-brain text-white text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-foreground" data-bind="bot.name">AI Assistant</h3>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                                    <span class="text-sm text-yellow-400">Beta</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-muted-foreground text-sm mb-4" data-bind="bot.description" data-mock="true">
+                            AI-powered assistant bot with natural language processing, image generation, and intelligent responses.
+                        </p>
+                        <div class="flex items-center justify-between text-sm">
+                            <div class="text-muted-foreground">
+                                <span data-bind="bot.servers" data-mock="true">89</span> servers
+                            </div>
+                            <button class="text-primary hover:text-accent transition-colors group-hover:translate-x-1 transform duration-200">
+                                <span>Join Beta</span>
+                                <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Bot Stats Section -->
+        <section id="stats" class="py-20 px-6">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-4xl font-bold gradient-text text-center mb-12">Live Bot Statistics</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- @STATE: botStats:object = {} -->
+                    <div class="glassmorphic rounded-xl p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-semibold text-foreground">Server Status</h3>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                                <span class="text-sm text-green-400">ONLINE</span>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-muted-foreground">Total Servers</span>
+                                <span class="text-2xl font-bold gradient-text" data-bind="stats.totalServers" data-mock="true">4,171</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-muted-foreground">Total Users</span>
+                                <span class="text-2xl font-bold gradient-text" data-bind="stats.totalUsers" data-mock="true">2,847,392</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-muted-foreground">Commands Today</span>
+                                <span class="text-2xl font-bold gradient-text" data-bind="stats.commandsToday" data-mock="true">47,821</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-muted-foreground">Uptime</span>
+                                <span class="text-lg font-semibold text-green-400" data-bind="stats.uptime" data-mock="true">99.97%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glassmorphic rounded-xl p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-semibold text-foreground">Performance Metrics</h3>
+                            <button class="text-accent hover:text-accent-foreground transition-colors">
+                                <i class="fas fa-external-link-alt"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-muted-foreground">Response Time</span>
+                                <span class="text-lg font-semibold text-green-400" data-bind="stats.responseTime" data-mock="true">47ms</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-muted-foreground">Memory Usage</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-20 h-2 bg-secondary rounded-full overflow-hidden">
+                                        <div class="w-3/4 h-full bg-gradient-to-r from-green-500 to-yellow-500 rounded-full"></div>
+                                    </div>
+                                    <span class="text-sm font-medium text-foreground">72%</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-muted-foreground">API Calls/min</span>
+                                <span class="text-lg font-semibold text-primary" data-bind="stats.apiCalls" data-mock="true">1,847</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-muted-foreground">Error Rate</span>
+                                <span class="text-lg font-semibold text-green-400" data-bind="stats.errorRate" data-mock="true">0.02%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-20 px-6">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-4xl font-bold gradient-text text-center mb-4">Get In Touch</h2>
+                <p class="text-center text-muted-foreground mb-12">
+                    Need a custom Discord bot for your server? Let's discuss your project and bring your ideas to life.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Contact Form -->
+                    <div class="glassmorphic rounded-xl p-6">
+                        <h3 class="text-xl font-semibold text-foreground mb-6">Send a Message</h3>
+                        <form class="space-y-4">
+                            <!-- @FUNCTIONALITY: Form validation and submission handling needed -->
+                            <div>
+                                <input type="text" placeholder="Your Name" required 
+                                       class="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200">
+                            </div>
+                            <div>
+                                <input type="email" placeholder="Email Address" required
+                                       class="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200">
+                            </div>
+                            <div>
+                                <select class="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200">
+                                    <option>Custom Bot Development</option>
+                                    <option>Bot Feature Addition</option>
+                                    <option>Bot Hosting & Maintenance</option>
+                                    <option>Consultation</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <textarea placeholder="Tell me about your project..." rows="4" required
+                                          class="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 resize-none"></textarea>
+                            </div>
+                            <button type="submit" data-event="click:handleSubmit" data-implementation="Should validate form before submission"
+                                    class="w-full py-3 bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-lg font-medium hover:shadow-lg hover:shadow-primary/25 transition-all duration-200">
+                                <i class="fas fa-paper-plane mr-2"></i>
+                                Send Message
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Contact Methods -->
+                    <div class="space-y-6">
+                        <div class="glassmorphic rounded-xl p-6">
+                            <h3 class="text-xl font-semibold text-foreground mb-6">Contact Methods</h3>
+                            
+                            <div class="space-y-4">
+                                <a href="mailto:contact@azaresw.dev" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary/5 transition-colors group">
+                                    <div class="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center group-hover:bg-primary/30 transition-colors">
+                                        <i class="fas fa-envelope text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-foreground">Email</div>
+                                        <div class="text-sm text-muted-foreground" data-mock="true">contact@azaresw.dev</div>
+                                    </div>
+                                </a>
+
+                                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-accent/5 transition-colors group">
+                                    <div class="w-12 h-12 bg-accent/20 rounded-lg flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                                        <i class="fab fa-github text-accent"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-foreground">GitHub</div>
+                                        <div class="text-sm text-muted-foreground" data-mock="true">@azaresw</div>
+                                    </div>
+                                </a>
+
+                                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary/5 transition-colors group">
+                                    <div class="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center group-hover:bg-primary/30 transition-colors">
+                                        <i class="fab fa-discord text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-foreground">Discord</div>
+                                        <div class="text-sm text-muted-foreground" data-mock="true">azaresw</div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="glassmorphic rounded-xl p-6">
+                            <h4 class="text-lg font-semibold text-foreground mb-4">Let's Build Something</h4>
+                            <p class="text-muted-foreground text-sm mb-4">Available worldwide</p>
+                            <p class="text-muted-foreground text-sm mb-6">Usually responds within 24 hours</p>
+                            <p class="text-foreground leading-relaxed">
+                                I'm always excited to work on innovative Discord bot projects and collaborate with passionate communities. Let's create something extraordinary together!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <!-- @END_COMPONENT: MainContent -->
+
+    <!-- @COMPONENT: AdminPanel -->
+    <!-- Admin Panel Overlay (Hidden by default, shown when /admin route is accessed) -->
+    <div id="admin-overlay" class="fixed inset-0 admin-overlay z-[100] hidden">
+        <div class="flex items-center justify-center min-h-screen p-6">
+            <div class="glassmorphic rounded-2xl p-8 max-w-md w-full">
+                <div class="text-center mb-6">
+                    <i class="fas fa-shield-alt text-4xl text-primary mb-4"></i>
+                    <h2 class="text-2xl font-bold gradient-text">Admin Access</h2>
+                    <p class="text-muted-foreground text-sm mt-2">Enter your admin password to continue</p>
+                </div>
+                
+                <form id="admin-login-form" class="space-y-4">
+                    <div>
+                        <input type="password" id="admin-password" placeholder="Admin Password" required
+                               class="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200">
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-lg font-medium hover:shadow-lg hover:shadow-primary/25 transition-all duration-200">
+                        <i class="fas fa-sign-in-alt mr-2"></i>
+                        Access Admin Panel
+                    </button>
+                </form>
+                
+                <button onclick="closeAdminPanel()" class="w-full mt-4 py-2 text-muted-foreground hover:text-foreground transition-colors">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard (Hidden by default, shown after successful login) -->
+    <div id="admin-dashboard" class="fixed inset-0 admin-overlay z-[100] hidden">
+        <div class="flex h-full">
+            <!-- Admin Sidebar -->
+            <div class="w-64 sidebar-glassmorphic p-6">
+                <div class="flex items-center space-x-3 mb-8">
+                    <i class="fas fa-cog text-2xl text-primary"></i>
+                    <h2 class="text-xl font-bold gradient-text">Admin Panel</h2>
+                </div>
+                
+                <nav class="space-y-2">
+                    <a href="#admin-overview" class="admin-nav-item active flex items-center space-x-3 px-4 py-3 text-primary bg-primary/10 rounded-lg border border-primary/20">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Overview</span>
+                    </a>
+                    <a href="#admin-bots" class="admin-nav-item flex items-center space-x-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors">
+                        <i class="fas fa-robot"></i>
+                        <span>Manage Bots</span>
+                    </a>
+                    <a href="#admin-content" class="admin-nav-item flex items-center space-x-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors">
+                        <i class="fas fa-edit"></i>
+                        <span>Edit Content</span>
+                    </a>
+                    <a href="#admin-settings" class="admin-nav-item flex items-center space-x-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </nav>
+                
+                <button onclick="logoutAdmin()" class="w-full mt-8 py-2 text-destructive hover:text-destructive-foreground hover:bg-destructive/10 rounded-lg transition-colors">
+                    <i class="fas fa-sign-out-alt mr-2"></i>
+                    Logout
+                </button>
+            </div>
+            
+            <!-- Admin Content -->
+            <div class="flex-1 p-6 overflow-auto">
+                <!-- Admin Overview -->
+                <div id="admin-overview-section" class="admin-section">
+                    <h3 class="text-2xl font-bold text-foreground mb-6">Admin Overview</h3>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="glassmorphic rounded-xl p-6">
+                            <div class="text-3xl font-bold gradient-text">15</div>
+                            <div class="text-muted-foreground">Total Bots</div>
+                        </div>
+                        <div class="glassmorphic rounded-xl p-6">
+                            <div class="text-3xl font-bold gradient-text">4,171</div>
+                            <div class="text-muted-foreground">Total Servers</div>
+                        </div>
+                        <div class="glassmorphic rounded-xl p-6">
+                            <div class="text-3xl font-bold gradient-text">2.8M</div>
+                            <div class="text-muted-foreground">Total Users</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Bot Management -->
+                <div id="admin-bots-section" class="admin-section hidden">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-2xl font-bold text-foreground">Manage Bots</h3>
+                        <button class="px-4 py-2 bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-lg font-medium">
+                            <i class="fas fa-plus mr-2"></i>
+                            Add New Bot
+                        </button>
+                    </div>
+                    <!-- Bot management interface would go here -->
+                    <!-- @FUNCTIONALITY: CRUD operations for bot management -->
+                    <div class="space-y-4">
+                        <div class="glassmorphic rounded-xl p-6">
+                            <p class="text-muted-foreground">Bot management interface - Add, edit, or remove Discord bots from your portfolio.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Content Editing -->
+                <div id="admin-content-section" class="admin-section hidden">
+                    <h3 class="text-2xl font-bold text-foreground mb-6">Edit Content</h3>
+                    <!-- Content editing interface would go here -->
+                    <!-- @FUNCTIONALITY: Rich text editor for content management -->
+                    <div class="space-y-4">
+                        <div class="glassmorphic rounded-xl p-6">
+                            <p class="text-muted-foreground">Content management system - Edit about section, project descriptions, and contact information.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Settings -->
+                <div id="admin-settings-section" class="admin-section hidden">
+                    <h3 class="text-2xl font-bold text-foreground mb-6">Settings</h3>
+                    <!-- Settings interface would go here -->
+                    <!-- @FUNCTIONALITY: Site configuration and admin settings -->
+                    <div class="space-y-4">
+                        <div class="glassmorphic rounded-xl p-6">
+                            <p class="text-muted-foreground">System settings - Configure API keys, update contact information, and manage site preferences.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: AdminPanel -->
+
+    <script>
+        // TODO: Implement real Discord API integration for user data
+        // TODO: Implement bot statistics fetching from actual bot APIs
+        // TODO: Implement form submission handling
+        // TODO: Implement admin authentication system
+        
+        (function() {
+            // Admin panel functionality
+            function showAdminPanel() {
+                document.getElementById('admin-overlay').classList.remove('hidden');
+            }
+
+            function closeAdminPanel() {
+                document.getElementById('admin-overlay').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.add('hidden');
+            }
+
+            function logoutAdmin() {
+                closeAdminPanel();
+            }
+
+            // Check for admin route
+            if (window.location.pathname === '/admin' || window.location.hash === '#admin') {
+                showAdminPanel();
+            }
+
+            // Admin login form handling
+            document.getElementById('admin-login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const password = document.getElementById('admin-password').value;
+                
+                // TODO: Implement proper password validation against secure backend
+                if (password === 'admin123') { // Demo password - replace with secure authentication
+                    document.getElementById('admin-overlay').classList.add('hidden');
+                    document.getElementById('admin-dashboard').classList.remove('hidden');
+                } else {
+                    alert('Invalid password');
+                }
+            });
+
+            // Admin navigation
+            document.querySelectorAll('.admin-nav-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all nav items
+                    document.querySelectorAll('.admin-nav-item').forEach(nav => {
+                        nav.classList.remove('active', 'text-primary', 'bg-primary/10', 'border', 'border-primary/20');
+                        nav.classList.add('text-muted-foreground');
+                    });
+                    
+                    // Add active class to clicked item
+                    this.classList.add('active', 'text-primary', 'bg-primary/10', 'border', 'border-primary/20');
+                    this.classList.remove('text-muted-foreground');
+                    
+                    // Hide all sections
+                    document.querySelectorAll('.admin-section').forEach(section => {
+                        section.classList.add('hidden');
+                    });
+                    
+                    // Show selected section
+                    const targetId = this.getAttribute('href').replace('#admin-', 'admin-') + '-section';
+                    const targetSection = document.getElementById(targetId);
+                    if (targetSection) {
+                        targetSection.classList.remove('hidden');
+                    }
+                });
+            });
+
+            // Global functions for inline event handlers
+            window.closeAdminPanel = closeAdminPanel;
+            window.logoutAdmin = logoutAdmin;
+        })();
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Copy server IP functionality (for future server status components)
+        function copyServerIP(ip) {
+            navigator.clipboard.writeText(ip).then(() => {
+                // TODO: Show toast notification
+                console.log('Server IP copied to clipboard:', ip);
+            });
+        }
+
+        // TODO: Implement real-time bot status updates using WebSockets
+        // TODO: Add form validation for contact form
+        // TODO: Integrate with Discord API to fetch real user data
+        // TODO: Implement proper routing for admin panel access
+        // TODO: Add loading states for dynamic content
+        // TODO: Implement proper error handling for API calls
+    </script>
+</body>
+</html>
